@@ -4,9 +4,9 @@
 // Usage: node digest.mjs [--lines 40] -- <command> [args...]
 //        node digest.mjs [--lines 40] <logfile>      or pipe:  some-command 2>&1 | node digest.mjs -
 import { spawn } from 'node:child_process';
-import { createWriteStream, mkdtempSync, readFileSync } from 'node:fs';
+import { createWriteStream, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { finished } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -77,7 +77,7 @@ async function run(command, options) {
   return exit;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), options = {};
     if (argv[0] === '--lines') { options.lines = Number(argv[1]); if (!Number.isInteger(options.lines) || options.lines < 10 || options.lines > 400) throw new Error('--lines takes 10 to 400'); argv.splice(0, 2); }

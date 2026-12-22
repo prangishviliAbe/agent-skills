@@ -2,7 +2,7 @@
 // Send the same request many times at once to prove an operation is safe under double clicks and retries.
 // Usage: node race.mjs <url> [--n 20] [--method POST] [--body '{"a":1}'] [--header "Name: value"]... [--json]
 // Runs only against this machine (localhost, 127.0.0.1, ::1, *.localhost, *.test).
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const USAGE = 'Usage: node race.mjs <local-url> [--n 20] [--method POST] [--body text] [--header "Name: value"]... [--json]';
@@ -33,7 +33,7 @@ export async function race(input, { n = 20, method = 'POST', body, headers = {},
   return { url: url.href, method, sent: n, succeeded: results.filter(r => r.status >= 200 && r.status < 300).length, slowest: Math.max(...results.map(r => r.ms)), groups };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), options = { headers: {} };
     let target = null, json = false;

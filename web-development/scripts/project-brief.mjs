@@ -3,7 +3,7 @@
 // commands, conventions, data layer, environment variable names, CI, and git state.
 // Usage: node project-brief.mjs [--json] [directory]
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -95,7 +95,7 @@ export function brief(directory = '.') {
   return out;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), dirs = argv.filter(a => !a.startsWith('--'));
     if (dirs.length > 1 || argv.some(a => a.startsWith('--') && a !== '--json')) throw new Error('Expected at most one directory');

@@ -2,7 +2,7 @@
 // Build light and dark color roles from one accent, solved to WCAG contrast in OKLCH, or check a pair.
 // Usage: node palette.mjs <accent-hex> [--neutral-hue deg] [--tint 0-0.03] [--json]
 //        node palette.mjs check <text-hex> <background-hex>
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const USAGE = 'Usage: node palette.mjs <accent-hex> [--neutral-hue deg] [--tint 0-0.03] [--json]\n       node palette.mjs check <text-hex> <background-hex>';
@@ -115,7 +115,7 @@ function main(argv) {
   return failed.length ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try { process.exitCode = main(process.argv.slice(2)); }
   catch (error) { console.error(`palette: ${error.message}\n${USAGE}`); process.exitCode = 2; }
 }

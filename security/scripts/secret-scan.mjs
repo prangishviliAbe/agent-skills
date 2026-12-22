@@ -4,7 +4,7 @@
 // --history also reads every line ever added in git, where deleted secrets still live.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
@@ -82,7 +82,7 @@ export async function scanHistory(root) {
   return [...seen.values()];
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), flags = argv.filter(a => a.startsWith('--')), dirs = argv.filter(a => !a.startsWith('--'));
     if (dirs.length !== 1 || flags.some(f => !['--history', '--json'].includes(f))) throw new Error('Expected one directory');

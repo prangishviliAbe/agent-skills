@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural validation only; behavioral evaluation lives in tests/evals/.
-import { readdirSync, readFileSync, lstatSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, lstatSync, existsSync, realpathSync } from 'node:fs';
 import * as nodeModule from 'node:module';
 import { join, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,7 +150,7 @@ export function validateRepository(root = ROOT) {
   return { skills, errors, warnings };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 2 || args[0] !== '--root')) {
     console.error('Usage: node scripts/validate-skills.mjs [--root path]');

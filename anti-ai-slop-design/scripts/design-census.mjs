@@ -2,7 +2,7 @@
 // Measure what a rendered page actually uses: fonts, sizes, colors, radii, shadows, spacing, repetition.
 // Also saves squint (blurred) and grayscale screenshots for the hierarchy tests.
 // Usage: node design-census.mjs <url-or-html-file> [--width 1280] [--out dir] [--dark] [--json]
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, sleep, toUrl } from './browser.mjs';
@@ -185,7 +185,7 @@ function print(data) {
   console.log('\nThe census counts; it cannot see composition or judge meaning. Look at the squint and grayscale images yourself.');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), options = {};
     let target = null, json = false;

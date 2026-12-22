@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,9 @@ import { assertLocal, race } from '../web-development/scripts/race.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (script, ...args) => spawnSync(process.execPath, [join(ROOT, script), ...args], { encoding: 'utf8' });
+const COMMANDS = ['anti-ai-slop-design/scripts/palette.mjs', 'anti-ai-slop-design/scripts/slop-scan.mjs', 'anti-ai-slop-design/scripts/design-census.mjs', 'premium-web-motion/scripts/motion-check.mjs',
+  'premium-web-motion/scripts/spring.mjs', 'security/scripts/attack-surface.mjs', 'security/scripts/secret-scan.mjs', 'token-efficiency/scripts/digest.mjs', 'token-efficiency/scripts/outline.mjs',
+  'ui-ux/scripts/ui-check.mjs', 'web-development/scripts/project-brief.mjs', 'web-development/scripts/race.mjs'];
 function workspace(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'agent-skills-tools-'));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
@@ -43,12 +46,18 @@ test('bundled scripts import only Node itself and their own folder', () => {
 });
 
 test('every command explains itself and exits 2 on bad input', () => {
-  for (const script of ['anti-ai-slop-design/scripts/palette.mjs', 'anti-ai-slop-design/scripts/slop-scan.mjs', 'anti-ai-slop-design/scripts/design-census.mjs', 'premium-web-motion/scripts/motion-check.mjs',
-    'premium-web-motion/scripts/spring.mjs', 'security/scripts/attack-surface.mjs', 'security/scripts/secret-scan.mjs', 'token-efficiency/scripts/digest.mjs', 'token-efficiency/scripts/outline.mjs',
-    'ui-ux/scripts/ui-check.mjs', 'web-development/scripts/project-brief.mjs', 'web-development/scripts/race.mjs']) {
+  for (const script of COMMANDS) {
     const result = run(script, '--no-such-option');
     assert.equal(result.status, 2, `${script}: ${result.stderr}`);
     assert.match(result.stderr, /Usage: node /, script);
+  }
+});
+
+test('every command also runs from a linked skill folder', t => {
+  const link = join(workspace(t, {}), 'skills'); symlinkSync(ROOT, link, 'junction');
+  for (const script of [...COMMANDS, 'scripts/validate-skills.mjs']) {
+    const result = spawnSync(process.execPath, [join(link, script), '--no-such-option'], { encoding: 'utf8' });
+    assert.match(result.stderr, /Usage: node /, `${script} did nothing`);
   }
 });
 
@@ -81,6 +90,9 @@ test('slop-scan --changed reads only new and modified files; --strict sets the e
   writeFileSync(join(dir, 'new.css'), '.card { backdrop-filter: blur(12px); }\n');
   assert.equal(scanPaths([dir]).files, 2);
   assert.equal(scanPaths([dir], { changed: true }).files, 1);
+  // Git reports real paths. A linked folder, macOS's /var, or a short Windows name must still match them.
+  const link = join(workspace(t, {}), 'link'); symlinkSync(dir, link, 'junction');
+  assert.equal(scanPaths([link], { changed: true }).files, 1);
   assert.equal(run('anti-ai-slop-design/scripts/slop-scan.mjs', '--strict', dir).status, 1);
   assert.equal(run('anti-ai-slop-design/scripts/slop-scan.mjs', dir).status, 0);
 });

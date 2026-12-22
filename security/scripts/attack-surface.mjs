@@ -2,7 +2,7 @@
 // Map a codebase for review: where requests enter, whether an identity check is visible nearby,
 // and where data reaches an interpreter. Static and local; it sends nothing anywhere.
 // Usage: node attack-surface.mjs [--json] [--sinks-only | --entries-only] <directory>
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -119,7 +119,7 @@ export function mapSurface(root) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), flags = argv.filter(a => a.startsWith('--')), dirs = argv.filter(a => !a.startsWith('--'));
     if (dirs.length !== 1 || flags.some(f => !['--json', '--sinks-only', '--entries-only'].includes(f))) throw new Error('Expected one directory');

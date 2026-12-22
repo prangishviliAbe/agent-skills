@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // List the symbols of a file, or the files of a folder, with line ranges, so only the needed range is read.
 // Usage: node outline.mjs <file-or-directory> [...] [--match text]
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
+import { extname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const USAGE = 'Usage: node outline.mjs <file-or-directory> [...] [--match text]';
@@ -35,7 +35,7 @@ export function outline(text, extension) {
   return { total: lines.length, symbols };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), at = argv.indexOf('--match');
     const match = at >= 0 ? argv.splice(at, 2)[1]?.toLowerCase() : null;

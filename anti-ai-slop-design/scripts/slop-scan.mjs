@@ -4,7 +4,7 @@
 // Hits are places to look, not verdicts. Acknowledge a deliberate use with a comment that gives
 // the reason, on the same line or the line above:  slop-ok: live socket status
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -108,7 +108,7 @@ export function collectFiles(target, files = []) {
 function changedFiles(target) {
   const cwd = statSync(target).isDirectory() ? target : resolve(target, '..');
   const git = (...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0').filter(Boolean);
-  const root = git('rev-parse', '--show-toplevel')[0].trim();
+  const root = realpathSync.native(git('rev-parse', '--show-toplevel')[0].trim());
   return new Set([...git('diff', '--name-only', '-z', '--diff-filter=d', 'HEAD'), ...git('-C', root, 'ls-files', '-o', '--exclude-standard', '-z')].map(f => resolve(root, f)));
 }
 
@@ -116,7 +116,7 @@ export function scanPaths(targets, { changed = false, base = process.cwd() } = {
   const files = [];
   for (const target of targets.map(t => resolve(t))) {
     const only = changed ? changedFiles(target) : null;
-    for (const path of collectFiles(target)) if (!only || only.has(path)) files.push({ file: relative(base, path).replace(/\\/g, '/'), text: readFileSync(path, 'utf8') });
+    for (const path of collectFiles(target)) if (!only || only.has(realpathSync.native(path))) files.push({ file: relative(base, path).replace(/\\/g, '/'), text: readFileSync(path, 'utf8') });
   }
   const hits = [], accepted = [];
   for (const { file, text } of files) { const found = scanText(text, file); hits.push(...found.hits); accepted.push(...found.accepted); }
@@ -146,7 +146,7 @@ function main(argv) {
   return flags.has('--strict') && remove.length ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try { process.exitCode = main(process.argv.slice(2)); }
   catch (error) { console.error(`slop-scan: ${error.message}\n${USAGE}`); process.exitCode = 2; }
 }

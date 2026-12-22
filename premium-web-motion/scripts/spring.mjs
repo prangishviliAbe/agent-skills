@@ -2,7 +2,7 @@
 // Convert a spring into a CSS linear() easing plus the duration it needs to settle.
 // Usage: node spring.mjs [--duration 0.35] [--bounce 0]
 //        node spring.mjs --stiffness 300 --damping 30 [--mass 1]      (add --json for data)
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const USAGE = 'Usage: node spring.mjs [--duration seconds] [--bounce 0-0.9] | --stiffness n --damping n [--mass n]  [--json]';
@@ -44,7 +44,7 @@ export function toLinear(spring, { settle = 0.002, tolerance = 0.0025 } = {}) {
   return { easing: `linear(${stops.join(', ')})`, duration: Math.round(end * 1000), dampingRatio: Number(ratio.toFixed(3)), overshoot: Number(Math.max(0, ...points.map(p => p[1] - 1)).toFixed(3)) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), given = {};
     for (let i = 0; i < argv.length; i += 1) {

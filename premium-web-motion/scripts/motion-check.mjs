@@ -3,7 +3,7 @@
 // Usage: node motion-check.mjs <url-or-html-file> [--trigger "selector"] [--dismiss "selector"|Escape]
 //        [--cpu 4] [--width 1280] [--json]
 // Without --trigger it reports only what moves on load.
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { launch, sleep, toUrl } from './browser.mjs';
 
@@ -139,7 +139,7 @@ function print(report, options) {
   console.log(`\nHeadless timing${options.cpu > 1 ? ` with ${options.cpu}x CPU slowdown` : ''} is indicative. Judge the feel in a visible browser on a mid-range device.`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const argv = process.argv.slice(2), options = {};
     let target = null, json = false;

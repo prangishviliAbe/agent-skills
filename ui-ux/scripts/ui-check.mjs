@@ -2,7 +2,7 @@
 // Render a page at several widths, save screenshots, and report measured interface defects.
 // Usage: node ui-check.mjs <url-or-html-file> [--widths 320,768,1280] [--out dir] [--dark]
 //        [--keyboard] [--click "selector"] [--wait ms] [--json] [--strict]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, sleep, toUrl } from './browser.mjs';
@@ -118,7 +118,7 @@ function print(report) {
   console.log('These checks cannot judge hierarchy, wording, or flow. Look at the screenshots.');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const options = parseArgs(process.argv.slice(2));
     const report = await check(options);

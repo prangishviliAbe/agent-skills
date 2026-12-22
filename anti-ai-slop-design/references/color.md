@@ -1,129 +1,73 @@
 # Color
 
-Read when: Building or repairing a palette, neutrals, a dark theme, or color roles.
+Read when: Choosing a palette, building light and dark themes, or repairing a page that looks washed out, garish, or like a starter kit.
 
-Generated palettes fail in two ways: the hue is the default (purple, indigo, neon on black), and color is spread everywhere without roles. Fix both. An approved brand color is a constraint; apply everything below around it.
+## Find the source
 
-## Where the palette comes from
+A palette needs an origin you can point to. Otherwise the most frequent one arrives.
 
-Derive hues from the subject, then test them. Sources, strongest first:
+| Source | Example |
+| --- | --- |
+| Material of the trade | Wine must, wet slate, copper, undyed wool |
+| The place | Tbilisi plaster in the evening, the Black Sea in November |
+| Existing objects | Container paint, warning labels, old packaging |
+| The photographs that will be used | Neutrals sampled from their shadows |
+| Convention in the field that carries meaning | Chart colors sailors know, blood-type labels |
 
-1. The approved brand colors.
-2. Real things in the subject's world: materials, products, place, uniforms, signage, documents.
-3. The photography or product imagery the page will show; the palette must sit comfortably beside it.
-4. Function: what must be noticed, what must recede, what states exist.
+Sample from the real thing. Then ask whether a competitor would have arrived at the same color. If so, go one step further into the subject.
 
-Do not start from a trend palette or a color-scheme generator. If two unrelated products could share the palette, it was not derived.
+## Choose a strategy
 
-## Structure: neutrals, one accent, states
-
-| Role | Share of the screen | Rule |
+| Strategy | Effect | Suits |
 | --- | --- | --- |
-| Neutrals: page, surfaces, text, borders | Most of it | Tinted slightly toward one hue so they belong to the palette |
-| Accent | Small | One job: the primary action and the current or selected thing. Used rarely enough to stay loud |
-| Second brand color | Rare, optional | Only with a defined role distinct from the accent |
-| State colors: success, warning, danger, info | Only where the state occurs | Chosen to be distinguishable from the accent and from each other, never used as decoration |
+| Neutrals and one accent | Calm; the accent has authority | Tools, services, long reading |
+| Two inks, as in printing | Character with discipline | Culture, food, local business |
+| One strong field color with black or white text | Memorable at once | One message, short pages |
+| Neutrals only; photographs bring the color | The product is the hero | Shops, portfolios, architecture |
+| Color as code, with names | Information | Transport, categories that really exist |
 
-If the accent appears in headings, icons, borders, backgrounds, and buttons all at once, it no longer marks anything. Count where it is used and remove the uses that are not its job.
+Give each a proportion before starting, such as 85 percent neutral, 12 percent dark, 3 percent accent. Equal shares look restless.
 
-## Building the tokens
+The accent has one job, usually "you can act here". If it is also used for headings, icons, and backgrounds, it no longer says anything.
 
-Work in OKLCH so lightness steps are perceptually even and hue stays put as lightness changes. Keep sRGB fallbacks if the project's browsers need them. The values below show the mechanics with a warm neutral and a rust accent; they are an example, not a recommended palette.
+## Build the roles
 
-```css
-:root {
-  color-scheme: light;
-  /* Neutrals: same hue, very low chroma, lightness does the work */
-  --page:          oklch(98.5% 0.004 80);
-  --surface:       oklch(100% 0 0);
-  --surface-sunk:  oklch(96.5% 0.005 80);
-  --border:        oklch(90% 0.006 80);
-  --border-strong: oklch(80% 0.008 80);
-  --text:          oklch(22% 0.012 80);
-  --text-muted:    oklch(46% 0.012 80);
-  --text-faint:    oklch(58% 0.010 80);   /* large or non-essential text only */
-
-  /* Accent: one hue, a few lightness steps with stated jobs */
-  --accent:        oklch(50% 0.16 35);    /* fills, links */
-  --accent-hover:  oklch(44% 0.15 35);
-  --accent-soft:   oklch(95% 0.03 35);    /* selected-row background */
-  --on-accent:     oklch(99% 0.005 80);
-
-  /* States */
-  --danger:        oklch(50% 0.19 25);
-  --warning:       oklch(72% 0.15 75);
-  --success:       oklch(50% 0.12 150);
-  --focus:         oklch(50% 0.20 255);
-}
+```bash
+node scripts/palette.mjs "#7a2e1d"
+node scripts/palette.mjs "#7a2e1d" --neutral-hue 80 --tint 0.012
+node scripts/palette.mjs check "#6b6b6b" "#f4f1ea"
 ```
 
-Method:
+The solver works in OKLCH, where equal steps of lightness look equal. It keeps your color exactly as it is for the light theme, picks readable text for it, and moves the others until they reach their contrast on every ground they can appear on. It supplies `page`, `surface`, `sunk`, `border`, `border-control`, `text`, `text-muted`, `accent`, `accent-hover`, `on-accent`, `accent-soft`, `accent-text`, `focus`, and soft and text pairs for danger, warning, and success.
 
-1. Fix the neutral hue (the brand hue or its warm or cool neighbor) and keep chroma between about 0.003 and 0.02. More than that reads as a colored background rather than a neutral.
-2. Set text and page lightness first and check contrast. Then place surfaces and borders between them.
-3. Give the accent a fill lightness that carries white or near-white text at 4.5:1, a darker hover, and a very light tint for selection backgrounds.
-4. Name every token by role. A token called `purple-500` invites use anywhere; `--accent` does not.
-5. Pure black and pure white are allowed when deliberate. As defaults they look harsh next to tinted neutrals, so decide rather than inherit.
+It guarantees legibility, not beauty. Look at the result and adjust:
 
-## Contrast
+- `--neutral-hue` warms or cools the grays independently of the accent. Opposite temperatures give tension, the same hue gives calm.
+- `--tint` from 0 to about 0.015. Above that, the grays become a color of their own.
+- If the accent is close to red, make danger differ in more than color.
 
-| Pair | Minimum |
-| --- | --- |
-| Body text on its background | 4.5:1 |
-| Large text (about 24px regular or 19px bold and up) | 3:1 |
-| Control boundaries, icons that carry meaning, focus indicators | 3:1 against adjacent colors |
-| Placeholder and disabled text | Exempt in the standard, but must still be legible enough to read |
+## Rules that hold
 
-Measure the actual rendered pair, including text over tints, images, and hover states. OKLCH lightness differences suggest contrast but do not prove it; use a contrast checker. Text over photographs needs a solid or strongly scrimmed area, checked at the worst part of the image.
+- Body text on its ground: at least 4.5:1, and better above 7:1. Large text, control borders, icons, and focus: 3:1.
+- Text on a tinted ground takes a darker shade of that hue, not gray.
+- Pure black on pure white is harsh in long text, and near-black on off-white is not automatically warmer. Decide by the subject.
+- A gradient needs a reason: a sky, a depth, a brand mark. Then it appears once, between neighboring hues.
+- Meaning is never carried by color alone.
 
 ## Dark theme
 
-A dark theme is a second design, not an inversion.
+Offer one if people will use the product at night or for hours. It is a second design, not an inversion.
 
-```css
-[data-theme="dark"] {
-  color-scheme: dark;
-  --page:          oklch(17% 0.008 80);
-  --surface:       oklch(21% 0.009 80);   /* raised surfaces get lighter, not darker */
-  --surface-sunk:  oklch(14% 0.008 80);
-  --border:        oklch(29% 0.010 80);
-  --border-strong: oklch(40% 0.012 80);
-  --text:          oklch(93% 0.006 80);
-  --text-muted:    oklch(72% 0.010 80);
-  --accent:        oklch(72% 0.13 35);    /* lighter and less saturated than in light */
-  --accent-hover:  oklch(78% 0.12 35);
-  --accent-soft:   oklch(28% 0.04 35);
-  --on-accent:     oklch(18% 0.02 35);
-}
-```
+| Light | Dark |
+| --- | --- |
+| Depth from shadow | Depth from lighter surfaces |
+| Saturated accent | Lighter and less saturated |
+| Weight 400 | The same can look bolder; check |
+| White surface | Near-black with a slight tint, about 17 to 22 percent lightness in OKLCH |
+| Photographs as they are | Slightly dimmed if they glare |
 
-- Elevation is expressed by lighter surfaces; shadows barely show on dark backgrounds.
-- Reduce accent chroma and raise its lightness; saturated color vibrates on dark.
-- Avoid pure black pages with pure white text for long reading; the contrast is fatiguing and smears on some displays.
-- Recheck every state color and every image. Logos and illustrations made for light backgrounds need dark variants.
-- No glow. A dark theme does not need neon to feel finished.
+`light-dark()` with `color-scheme: light dark` follows the system. For a manual switch, set `color-scheme` on the root element and store the choice.
 
-## Using color in the layout
+## Check
 
-- Start in grayscale. If hierarchy does not work without color, color will not rescue it.
-- Large colored areas: one per view at most, and it must have a reason (the lead section, a key figure). A page of alternating tinted bands has no emphasis.
-- Borders and dividers are neutral. Coloring them with the accent turns structure into decoration.
-- Charts and data need their own considered scale: ordered data gets one hue in lightness steps, categories get a few distinguishable hues, and every series has a label, not only a legend swatch.
-- Never signal state by color alone. Pair with an icon, text, or position.
-- Tints for backgrounds come from the token set (`--accent-soft`), not from lowering opacity on the fly, which gives unpredictable contrast over different surfaces.
-
-## Gradients
-
-Flat color is the default. A gradient is acceptable when all of these hold: it has a physical or brand reason (light falling across a surface, an approved brand gradient), it stays within one hue family or between close neighbors, it appears in one place, and text on it passes contrast at both ends. Never on text. Never as the fill for buttons, icons, and cards at once.
-
-## Diagnosis
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Looks like a starter kit | Framework default palette | Define the project's own neutral hue and accent |
-| Looks generated | Purple or blue-violet with gradients and glow | Derive the accent from the subject; flat fills; no glow |
-| Lifeless | Untinted grays, accent too timid | Tint neutrals; give the accent one confident use |
-| Noisy | Too many hues, tints behind every card | One accent, neutral surfaces, remove category tints |
-| Muddy | Gray text on color, low-chroma accent on gray | Use shades of the background hue for text on color |
-| Washed out | Low text contrast | Darken text, check 4.5:1 |
-| Dark mode looks cheap | Inverted light theme, pure black, neon | Rebuild with tinted dark neutrals and a calmer accent |
+View it in grayscale: is the order intact? Count the saturated hues in the census: more than three or four needs a reason. Look at the whole page small: is the accent where the action is, and nowhere else?

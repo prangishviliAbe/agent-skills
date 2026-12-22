@@ -1,124 +1,125 @@
-# Accessibility
+# Accessible patterns
 
-Read when: Building or reviewing semantics, keyboard behavior, focus, contrast, target sizes, or dynamic announcements, or before making any accessibility claim.
+Read when: Building or reviewing a dialog, menu, tabs, combobox, custom control, or dynamic content, or checking an interface against WCAG 2.2 AA.
 
-Target WCAG 2.2 level AA. Accessibility is part of the design, not a pass at the end: most failures come from structure and component choice, and are expensive to retrofit.
+The order of preference: a native element, then the project's tested component library, then a custom widget built to the ARIA Authoring Practices. ARIA adds promises about behavior; it does not add the behavior. A `div` with `role="button"` still needs focus, Enter, Space, and disabled handling written by hand.
 
-## Baselines
+## Keyboard contract
 
-| Concern | Requirement | Verify by |
+| Component | Keys | Focus |
 | --- | --- | --- |
-| Text contrast | 4.5:1; 3:1 for large text (about 24px regular or 18.66px bold and up) | Measuring rendered foreground and background, including on tints, images, hover, and placeholder text people must read |
-| Non-text contrast | 3:1 for control boundaries, state indicators, and graphics needed to understand content | Checking against adjacent colors |
-| Color independence | Meaning never by color alone | Viewing in grayscale: errors, required fields, status, chart series, links in text |
-| Keyboard | Everything operable; logical order; no trap | Completing the whole task with Tab, Shift+Tab, Enter, Space, arrows, Escape |
-| Focus visible | Clear indicator on every interactive element, not hidden by sticky bars or clipped | Tabbing through with overlays and sticky headers present |
-| Target size | At least 24 by 24 CSS px or sufficient spacing (AA); aim for 44 by 44 on touch-first controls | Measuring the hit area, not the icon |
-| Names and roles | Each control has an accessible name matching its visible label; correct role and state | Inspecting the accessibility tree; screen reader spot check |
-| Structure | One `h1`, headings in order, landmarks for header, nav, main, footer; lists and tables marked as such | Listing headings and landmarks |
-| Reflow and zoom | No loss of content or function at 320 CSS px wide and at 200% zoom; text spacing overrides do not clip | Resizing and zooming |
-| Motion | Reduced-motion preference respected; anything moving for more than 5 seconds can be paused | Emulating the preference |
-| Forms | Labels, instructions, errors identified in text and associated with fields; autocomplete tokens | Reading the markup; submitting with errors |
-| Time limits | Warn and allow extension; do not log out with unsaved work silently | Exercising the timeout |
-| Language | `lang` on the page and on passages in another language | Reading the markup |
+| Button | Enter, Space | Stays |
+| Link | Enter | New page: top. Same page: the target |
+| Dialog | Escape closes, Tab stays inside | Into the dialog; returns to the opener |
+| Menu | Arrows move, Enter or Space activates, Escape closes, letters jump | First item; returns to the button |
+| Tabs | Arrows move between tabs, Tab goes to the panel | One tab is in the tab order |
+| Radio group | Arrows move and select | One stop for the group |
+| Combobox | Down opens and moves, Enter selects, Escape closes, then clears | Stays in the input (`aria-activedescendant`) |
+| Disclosure | Enter, Space | Stays |
+| Tooltip | Appears on focus, Escape hides | Never receives focus; never holds a link |
+| Grid or drag list | Arrows, plus buttons or keys to move an item | Follows the item |
 
-Sources: [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [target size minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), [contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Check the current text of a criterion before asserting conformance.
+`role="menu"` is for application menus. Site navigation is a list of links with a disclosure button.
 
-## Semantics first
+## Dialog
 
-Use the native element that already does the job. It brings role, keyboard behavior, focus, and form participation for free.
+```html
+<button type="button" id="open-rename">Rename</button>
 
-| Need | Use | Not |
-| --- | --- | --- |
-| An action | `button` | A clickable `div` or `span` |
-| Navigation to a URL | `a href` | A button that changes location |
-| Text input | `input`, `textarea` with `label` | Contenteditable without a role and name |
-| A choice | `select`, radio, checkbox | Custom widget unless requirements exceed native |
-| Modal | `dialog` with `showModal()`, or a tested primitive | Positioned `div` with a hand-written focus loop |
-| Disclosure | `details` and `summary`, or a button with `aria-expanded` | Hover-only reveal |
-| Data grid | `table` with `th` and `scope` | Nested `div` rows |
+<dialog id="rename" aria-labelledby="rename-title">
+  <form method="dialog">
+    <h2 id="rename-title">Rename project</h2>
+    <label for="project-name">Project name</label>
+    <input id="project-name" name="name" autocomplete="off" autofocus>
+    <button value="cancel" formnovalidate>Cancel</button>
+    <button value="save">Save name</button>
+  </form>
+</dialog>
+```
 
-ARIA changes what assistive technology hears; it adds no behavior. Use it to expose state (`aria-expanded`, `aria-selected`, `aria-current`, `aria-invalid`, `aria-busy`) and relationships (`aria-describedby`, `aria-controls`), and follow the [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) keyboard patterns when a custom widget is unavoidable. Wrong ARIA is worse than none.
+```javascript partial
+const dialog = document.getElementById('rename');
+document.getElementById('open-rename').addEventListener('click', () => dialog.showModal());
+dialog.addEventListener('close', () => { if (dialog.returnValue === 'save') save(dialog.querySelector('input').value); });
+```
 
-## Keyboard and focus
+`showModal()` supplies the focus trap, Escape, the inert background, and the return of focus. Put `autofocus` on the first field, on the least destructive button for a dangerous question, or on the heading (with `tabindex="-1"`) for a long text. If removing the opener is the result, send focus somewhere sensible, such as the next row or the list heading.
 
-| Component | Expected keys |
-| --- | --- |
-| Button | Enter and Space activate |
-| Link | Enter activates |
-| Tabs | Arrow keys move between tabs; Tab moves into the panel |
-| Menu, listbox, combobox | Arrows move; Enter selects; Escape closes; typing jumps to a match |
-| Dialog | Focus moves in on open, stays inside, Escape closes, focus returns to the trigger |
-| Disclosure | Enter or Space toggles |
-| Radio group | Arrows change selection; Tab leaves the group |
+## Tabs
 
-- Tab order follows visual and reading order. Do not use positive `tabindex`.
-- Focus is never lost: after closing an overlay, deleting an item, or changing a view, move focus to a sensible place.
-- Provide a "Skip to content" link as the first focusable element on pages with long navigation.
-- Hidden content (closed menus, off-screen panels, exiting dialogs) is not focusable: use `hidden`, `inert`, or `display: none`.
-- Focus is not obscured by sticky headers or cookie bars; use `scroll-padding` and check with real overlays.
-
-```css
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
-}
-@media (forced-colors: active) {
-  :focus-visible { outline-color: Highlight; }
+```javascript
+// <div role="tablist"> of <button role="tab" aria-controls="panel-id">, and panels with role="tabpanel".
+export function setupTabs(list) {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = (tab, focus = false) => {
+    for (const each of tabs) {
+      const on = each === tab;
+      each.setAttribute('aria-selected', String(on));
+      each.tabIndex = on ? 0 : -1;
+      document.getElementById(each.getAttribute('aria-controls')).hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  list.addEventListener('click', event => { const tab = event.target.closest('[role=tab]'); if (tab) select(tab); });
+  list.addEventListener('keydown', event => {
+    const rtl = getComputedStyle(list).direction === 'rtl';
+    const at = tabs.indexOf(document.activeElement);
+    const next = { ArrowRight: rtl ? at - 1 : at + 1, ArrowLeft: rtl ? at + 1 : at - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (at < 0 || next === undefined) return;
+    event.preventDefault();
+    select(tabs[(next + tabs.length) % tabs.length], true);
+  });
+  select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
 }
 ```
 
-Never write `outline: none` without an equally visible replacement. A box-shadow ring disappears in forced-colors mode; an outline does not.
+## Focus
 
-## Names, images, and icons
+```css
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html { scroll-padding-block: 5rem 2rem; }   /* keeps the focused element clear of sticky bars */
+```
 
-- The accessible name contains the visible label text, so voice control users can say what they see.
-- Icon-only buttons get a name (`aria-label` or visually hidden text) and a tooltip. Decorative icons get `aria-hidden="true"`.
-- Images that convey information have `alt` text describing what matters in context; decorative images have `alt=""`. Complex charts have a text summary or data table.
-- Links say where they go. "Read more" repeated ten times is ten identical links to a screen reader; include the subject or use `aria-describedby`.
+- Remove an outline only in the same rule that supplies a stronger replacement.
+- Focus order follows reading order. Do not use a positive `tabindex`, and do not reorder with CSS what people tab through.
+- After a client-side page change, move focus to the new heading and update the title.
+- When content is removed, focus must not fall to the top of the page.
 
-## Dynamic content
+## Names
 
-| Event | Announce with |
+| Element | Name comes from |
 | --- | --- |
-| Result of an action ("Saved", "3 results") | `role="status"` (polite) region that already exists in the DOM, updated with the message |
-| Urgent problem needing attention now | `role="alert"`, used sparingly |
-| Validation error on blur | Field's `aria-invalid` plus associated message; no global alert per keystroke |
-| Loading a region | `aria-busy="true"` on the region; a polite message when a long load completes |
-| Streaming text | Announce start and completion, not every token |
-| Route change in a single-page app | Move focus to the new page heading or main region and update the document title |
+| Icon button | `aria-label` naming the action: "Close", "Delete GE-10482" |
+| Field | `<label>` |
+| Repeated "Edit" buttons | Include the object, visually or in hidden text |
+| Image that informs | `alt` saying what matters here |
+| Image that decorates | `alt=""` |
+| Chart | A sentence with the finding, plus the data as a table nearby |
+| Status shown by color | The word as well |
 
-Toasts that disappear on a timer must not carry information that is unavailable elsewhere, and must stay long enough to read or be dismissible.
+The visible label must be part of the accessible name, or speech users cannot call the control by what they see.
 
-## Testing in layers
+## New in WCAG 2.2, often missed
 
-Each layer finds different problems; none replaces the others.
-
-1. **Automated scan** (axe, Lighthouse, or the project's tool): catches roughly a third of issues, such as missing names and some contrast failures.
-2. **Keyboard pass**: complete every task without a pointer. Finds focus order, traps, missing focus styles, and inoperable widgets.
-3. **Zoom and reflow**: 200% and 400% zoom, 320px width, text spacing increased.
-4. **Screen reader spot check** (NVDA or JAWS on Windows, VoiceOver on macOS and iOS, TalkBack on Android): headings, landmarks, names, states, announcements for the main flow.
-5. **Preferences**: reduced motion, dark and forced-colors modes.
-
-Report what was run and on what. "Automated scan clean; keyboard pass completed on the checkout flow; screen reader Not run" is a useful statement. "Accessible" is not, and "WCAG compliant" is a claim that needs a full evaluation against every applicable criterion.
-
-## Common failures
-
-| Failure | Fix |
+| Criterion | Means |
 | --- | --- |
-| Placeholder used as label | Visible `label` element |
-| Gray text at 3:1 | Darker neutral token |
-| Custom dropdown that ignores the keyboard | Native `select` or a tested combobox primitive |
-| Focus ring removed for looks | Restyle it; do not remove it |
-| Dialog that leaves focus on the page behind | Native dialog or tested primitive; return focus on close |
-| Error shown only by a red border | Add text and an icon; associate with the field |
-| Icon buttons with no name | `aria-label` matching the tooltip |
-| Hover-only actions in table rows | Also visible on focus and on touch |
-| Content hidden with `opacity: 0` but still focusable | `hidden` or `inert` |
-| Disabled button with no explanation | Explain the prerequisite in text nearby |
+| Focus not obscured | Sticky headers and cookie bars do not cover the focused element |
+| Dragging movements | Everything done by dragging also has a click or key alternative |
+| Target size (minimum) | 24 by 24px, or enough space around it |
+| Consistent help | Help is in the same place on every page |
+| Redundant entry | Do not ask twice in one process |
+| Accessible authentication | No memory or puzzle test without an alternative |
+
+## How to test
+
+| Check | How | Finds |
+| --- | --- | --- |
+| Automatic | `ui-check.mjs --keyboard`, axe if the project has it | Contrast, names, target size, structure |
+| Keyboard | Unplug the mouse and complete the task | Traps, invisible focus, missing keys |
+| Zoom | 200% text, and 400% page zoom or a 320px width | Clipping, overlap, sideways scroll |
+| Screen reader | NVDA with Firefox or Chrome, VoiceOver with Safari | Missing names, silent changes, wrong roles |
+| Preferences | Reduced motion, forced colors, dark theme | Vanishing borders and icons |
+
+In forced-colors mode backgrounds and shadows disappear. Anything drawn only with those, such as a selected state or a custom checkbox, needs a real border or a system color.
+
+Report what was tested and how. "Keyboard: complete. Screen reader: not run" is useful. "Fully accessible" is not a claim a review can support.

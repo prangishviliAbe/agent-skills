@@ -1,6 +1,6 @@
 interface:
-  display_name: "UI/UX Design & Craft"
-  short_description: "Flows, states, and exact visual execution for product UI"
-  default_prompt: "Use $ui-ux to design this screen from the user's task: structure, every applicable state, and perfectionist visual execution, then verify it rendered."
+  display_name: "UI/UX"
+  short_description: "Interfaces that work, checked in a real browser"
+  default_prompt: "Use $ui-ux to improve this screen from the user's task down to the details, then check it at several widths and with the keyboard."
 policy:
   allow_implicit_invocation: true

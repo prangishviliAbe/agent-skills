@@ -1,6 +1,6 @@
 interface:
-  display_name: "Security Audit & Hardening"
-  short_description: "Trace trust boundaries and verify scoped security fixes"
-  default_prompt: "Use $security to review this trust boundary and prioritize evidence-backed findings."
+  display_name: "Security Review & Hardening"
+  short_description: "Map the attack surface, prove flaws, fix the boundary"
+  default_prompt: "Use $security to map this project's entry points, trace the riskiest paths, and report proven findings with fixes."
 policy:
   allow_implicit_invocation: true

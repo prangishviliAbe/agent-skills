@@ -1,90 +1,105 @@
 ---
 name: web-development
 description: >-
-  Build, fix, review, refactor, and ship web software in the existing stack: React, Next.js,
-  and TypeScript front ends; Node, Python, and PHP back ends; REST and GraphQL APIs; SQL
-  databases and migrations; payments, webhooks, and third-party integrations; forms and
-  sign-in flows; WordPress and WooCommerce; CI and deploys. Use for implementing a feature,
-  diagnosing a bug or flaky test, speeding up a slow page or query, reviewing a diff,
-  upgrading a framework, or vague asks like "make this work" or "why is this broken". Reads
-  the project first, uses the installed versions' real APIs, enforces trust boundaries on the
-  server, finishes the UI to a professional visual standard without generic AI styling, and
-  proves behavior by running it.
+  Build, fix, review, and ship web software in the project's own stack: React, Next.js, Vue, Svelte,
+  TypeScript, Node, Python, PHP, WordPress and WooCommerce, REST and GraphQL APIs, SQL and
+  migrations, payments, webhooks, integrations, tests, CI, and deploys. Use to implement a feature,
+  find why something is broken or flaky, speed up a slow page or query, review a diff, upgrade a
+  framework, or for loose requests such as "make this work", "why does this fail", or "finish this".
+  Bundles a project brief that prints installed versions, commands, conventions, and environment
+  names in one step, and a local race tester that shows whether an action is safe when it is sent
+  twice. Reads before writing, reproduces before fixing, uses the installed version's real API, keeps
+  rules on the server and in the database, and proves the result by running it.
 ---
 
-# Web Development
+# Web development
 
-Deliver the requested behavior inside the existing architecture, correct at its trust boundaries, finished in its UI, and proven by running it. Code that was written but never executed is a draft.
+The request is finished when the behavior the user wanted has been seen working in their project, including the ways it can fail. Written code that has not run is a guess with good formatting.
 
-## Workflow
+## 1. Get oriented
 
-1. **Read before writing.** Repository instructions, the files in the change path and their callers, `package.json` or equivalent, lockfile versions, scripts, configuration, and existing tests. Find how the project already solves a similar problem and follow it.
-2. **Pin the target.** For a bug, reproduce it and capture the failing behavior. For a feature, state the acceptance behavior in one or two sentences, including the failure cases. If neither is possible, say what is missing.
-3. **Check the real API.** For anything version-sensitive (framework routing and caching, ORM methods, SDK calls), read the installed version's types or documentation. Do not write calls from memory of another version.
-4. **Make the smallest complete change.** Complete means: validation, authorization, error handling, UI states, and migration included. Smallest means: no drive-by refactors, no new dependency or abstraction without a concrete need, no framework migration inside a bug fix.
-5. **Run it.** Type check, lint, the relevant tests, and the actual behavior in the running app or with a real request. Exercise the failure path, not only success.
-6. **Finish the UI.** If the change is visible, render it at narrow and wide sizes with real content and every affected state, and fix what looks wrong. See [ui-implementation.md](references/ui-implementation.md).
-7. **Report with evidence.** What changed, what was run and its result, what was not run, and anything the user must do (migration, environment variable, deploy step).
+```bash
+node scripts/project-brief.mjs .
+```
 
-When stuck on a defect, stop guessing and follow [debugging.md](references/debugging.md).
+Run it from the project, using this skill's full path. In one step it prints the installed versions (not the ranges in `package.json`), scripts, instruction files, layout, data layer, environment variable names, CI commands, and uncommitted work. Then read, in this order: the instruction files it lists, the code on the path you will change, and the nearest existing example of the same kind of thing. That example is the specification for style, error handling, and file placement.
 
-## Boundary decisions
+Uncommitted changes you did not make belong to the user. Work around them.
 
-| Boundary | Required decision |
+## 2. Pin down the target
+
+- **Bug:** reproduce it first and keep the reproduction. If you cannot, collect evidence until you can. The method is in [debugging.md](references/debugging.md).
+- **Feature:** write one sentence for what a user can do afterwards, and one for each way it can fail. If the request leaves room, take the reading that fits the existing product, say which one you took, and continue. Ask only when the readings lead to different work and the repository cannot settle it.
+- **Slow:** measure before touching anything. See [performance.md](references/performance.md).
+- **Review:** see [review-and-ship.md](references/review-and-ship.md).
+
+## 3. Build it whole and nothing else
+
+Whole means input validation, permission, failure handling, the empty, loading, and error states, and the migration are part of the change. Nothing else means no refactor on the way past, no dependency for ten lines of code, and no framework migration inside a bug fix. Mention what you noticed; do not do it unasked.
+
+**Use the API that is installed.** Frameworks change faster than memory. For routing, caching, ORM, or SDK calls, read the types in `node_modules` or the documentation for that exact version. If a name does not autocomplete, it does not exist.
+
+**Put each rule where it cannot be skipped:**
+
+| Rule | Belongs in | Not only in |
+| --- | --- | --- |
+| Who may do this, and to which record | The handler or action, and its query | Page redirects, middleware, hidden buttons |
+| What shape the input has | A runtime schema at the entry point | TypeScript types |
+| Uniqueness, limits, balances | Database constraints and conditional writes | A check before the write |
+| Totals and prices | Server calculation from stored data | Values sent by the client |
+| Secrets | Server environment | Anything prefixed `NEXT_PUBLIC_` or `VITE_` |
+| "Only once" | An idempotency key with a unique constraint | A disabled button |
+
+**Decide what happens on failure** for every call that leaves the process: its timeout, whether it may be retried, what the user sees, and what state is left behind. An empty `catch` is a decision to lie to the user.
+
+## 4. Run it
+
+| Changed | Prove it by |
 | --- | --- |
-| Architecture | Follow the installed framework's model. In a server-components app, keep data access and secrets on the server and make client boundaries as small as the interaction needs. Do not impose that model on other stacks |
-| External input | Parse and bound all untrusted input at runtime with the project's validation library. A TypeScript type or cast validates nothing |
-| Authentication and authorization | Check identity and permission inside every callable handler, action, and mutation. Page redirects, middleware, hidden fields, and unguessable IDs are not authorization |
-| Data access | Parameterize values, scope every query to the trusted user or tenant, allowlist dynamic identifiers, select only the fields the client needs |
-| Secrets | Server-side only, from environment or a secret store; never in client bundles, logs, error messages, or the repository |
-| Mutations | Enforce invariants in the database: constraints, transactions, conditional writes, idempotency keys. A preflight check or a disabled button does not prevent a race |
-| Async work | Start independent work together; keep real dependencies sequential. Set timeouts. Handle cancellation and stale responses |
-| Caching | State who may see the data and how fresh it must be before caching it. Never share a cache entry across users for private data. Invalidate on write |
-| Errors | Expected failures are handled and explained to the user with input preserved; unexpected ones are logged with context and without secrets. Let framework control-flow exceptions propagate |
-| Migrations | Reversible or at least forward-safe; compatible with the code running during deploy; tested against realistic data volume when locking is a risk |
-| Performance | Measure the bottleneck before changing code; compare before and after under the same conditions. See [web-performance.md](references/web-performance.md) |
-| Dependencies | Prefer the platform and what is installed. Before adding one, check maintenance, size, license, and whether a few lines would do |
+| Any code | Type check, lint, and the tests that cover it |
+| An endpoint or action | A real request: valid, invalid, signed out, and someone else's record |
+| Something that must happen once | `node scripts/race.mjs http://localhost:3000/api/redeem --n 20 --body '{"code":"X"}'`, then count the rows |
+| A migration | Running it on a copy with data, and running the old code against the new schema |
+| Anything visible | Opening it at phone and desktop width with long and missing content |
+| A bug fix | The reproduction passing now, and a test that failed before |
 
-## UI is part of the work
+`race.mjs` sends simultaneous requests and refuses any host that is not this machine.
 
-A feature whose interface looks unfinished is unfinished. For any visible change:
+If a check fails, read the first error and fix the cause. Do not edit a test to match broken behavior, and do not silence a type error with a cast.
 
-- Use the project's design system and tokens; no raw one-off colors, sizes, or spacing.
-- Cover the applicable states: loading, empty, error, success, disabled, long content. Preserve the user's input on failure. Keep layout stable when state changes.
-- Use semantic elements, visible labels, a visible focus style, and keyboard operability.
-- Fit real content from 320px wide to large screens with no horizontal page scroll.
-- Do not add generated-looking styling: gradient text, purple or blue-violet gradients, glows, glassmorphism, accent stripes, decorative dots, icon bubbles, hover lift on static cards, fade-up-on-scroll, emoji as icons, invented metrics, testimonials, or placeholder names. Do not write stock copy such as "seamless" or "supercharge".
+## 5. Finish what is visible
 
-## Common failures
+An interface that works but looks unfinished is unfinished. Use the project's components and tokens, cover every state, keep keyboard use and focus intact, and check it rendered. Rules and code: [interface.md](references/interface.md).
 
-| Failure | Correct move |
+## 6. Report
+
+State what now works, what you ran and its result, what you did not run, and what the user has to do (migrate, set a variable, redeploy). A failing or skipped check goes at the top. Commit, push, or deploy only when asked.
+
+## Traps
+
+| Tempting | Better |
 | --- | --- |
-| Fix written without reproducing the bug | Reproduce first; a fix for an unobserved cause is a guess |
-| API used as it worked in an older or newer version | Read the installed version's types or docs |
-| Authorization only in the page or middleware | Enforce in the handler or action itself |
-| "Works on the happy path" | Run the failure, empty, concurrent, and unauthorized cases that apply |
-| Error swallowed in an empty catch | Handle it, or let it surface with context |
-| Bug fix arrives with a refactor of the file | Separate; keep the diff reviewable |
-| Tests edited until they pass | Fix the code, or explain why the test's expectation was wrong |
-| New dependency for a ten-line need | Write the ten lines |
-| "Should work" in the report | Run it, or state plainly that it was not run |
-| Feature done, UI left as unstyled defaults | Finish states, spacing, and responsive fit before reporting done |
+| Fixing the line in the stack trace | Asking how the bad value got there |
+| Adding `?.` or a default until the error stops | Finding why it is missing |
+| `useEffect` to keep two pieces of state in sync | Deriving one from the other |
+| `any`, `@ts-ignore`, `eslint-disable` | Fixing the type or the code |
+| Retrying everything on error | Retrying only what is safe to repeat |
+| "It should work now" | Running it |
+| Rewriting a file to change three lines | A diff someone can review |
+| Three failed variations of one idea | Stopping, and testing the assumption underneath |
 
 ## References
 
 | Task | Read |
 | --- | --- |
-| Building or styling visible UI in code | [ui-implementation.md](references/ui-implementation.md) |
-| Diagnosing a defect, flaky test, or "it doesn't work" | [debugging.md](references/debugging.md) |
-| React state, forms, optimistic UI, rendering boundaries | [frontend.md](references/frontend.md) |
-| Next.js actions, request APIs, caching, invalidation | [nextjs.md](references/nextjs.md) |
-| Webhooks, retries, idempotency, transactions, connections | [backend.md](references/backend.md) |
-| Loading, responsiveness, layout stability, asset cost | [web-performance.md](references/web-performance.md) |
-
-## Completion
-
-Done means: the acceptance behavior was observed working; the relevant existing checks pass; a regression test exists when a defect or invariant warrants one; visible changes were rendered and inspected; nothing unrelated changed. Do not write tests that only mirror implementation details, and do not run unrelated suites indefinitely.
-
-Report the result, the commands run with their outcomes, and material limits. If a check fails, say so and show the output. Use **Verified**, **Inferred**, **Assumed**, and **Not run**. A passing build does not prove correct behavior, visual quality, production security, or field performance.
+| Something is broken, flaky, or works only on one machine | [debugging.md](references/debugging.md) |
+| React, Next.js, Vue, or Svelte code: state, effects, forms, server rendering, caching | [frontend.md](references/frontend.md) |
+| Endpoints, validation, errors, pagination, jobs, webhooks, payments | [api.md](references/api.md) |
+| Schema, queries, indexes, transactions, migrations | [database.md](references/database.md) |
+| Building or styling interface code | [interface.md](references/interface.md) |
+| Slow pages, slow endpoints, bundle size | [performance.md](references/performance.md) |
+| Themes, plugins, blocks, WooCommerce | [wordpress.md](references/wordpress.md) |
+| What to test and how | [testing.md](references/testing.md) |
+| Reviewing a diff, upgrading, deploying | [review-and-ship.md](references/review-and-ship.md) |
 
 Skill by **Abe Prangishvili** — [github.com/prangishviliAbe/agent-skills](https://github.com/prangishviliAbe/agent-skills)

@@ -1,107 +1,107 @@
-# Forms and input
+# Forms
 
-Read when: Designing, building, or reviewing a form, a field, validation, or a multi-step input flow.
+Read when: Designing or building any input: sign-up, checkout, settings, filters, search, uploads, or validation.
 
-A form is a conversation in which the system asks for only what it needs, in the order a person thinks, and never makes them repeat themselves.
+## Ask less
 
-## Reduce first
-
-Go through every field and ask: is it required to complete this task now? Can the system derive it (country from phone prefix, city from postal code, name from the account)? Can it be asked later, at the moment it becomes useful? Remove, derive, or defer before designing anything. Mark the few optional fields as "optional"; do not mark every required field with an asterisk when nearly all are required.
+Each field costs effort, and some cost the customer. For each one, name what happens with the answer. If nothing happens, delete it. Split fields only when the parts are used separately: one "Full name" works for more of the world than first, middle, and last.
 
 ## Layout
 
-| Rule | Reason |
-| --- | --- |
-| One column | A single scan line; multi-column forms cause skipped fields |
-| Short related fields may share a row (city and postal code, expiry and CVC) | They are read as one item |
-| Labels above fields, always visible | Fastest to scan, works when zoomed and translated; a placeholder is not a label |
-| Field width suggests the answer's length | A postal code field is not as wide as an address field |
-| Group with a heading and space | Not boxes inside boxes |
-| Order follows the user's thinking | Start with easy, known answers |
-| Primary button at the end of the form, start-aligned with the fields | Predictable position; secondary action is quieter and beside it |
-| Controls share one height and radius | Fields and buttons align in a row |
+- One column. People skip fields in the second one. Pair only what is read as a unit, such as expiry date and security code.
+- Labels above fields, always visible. A placeholder is not a label: it vanishes when it is needed.
+- Field width suggests the expected length.
+- Group related fields under a heading when there are more than about six.
+- Mark the minority. If most are required, write "(optional)" on the others.
+- Help that everyone needs is visible text under the label, not a tooltip.
 
-## Field anatomy
+## The right field
 
-```html
-<div class="field">
-  <label for="code">Shipment code</label>
-  <p id="code-hint" class="hint">10 characters, printed on your receipt.</p>
-  <input id="code" name="code" type="text" inputmode="text" autocomplete="off"
-         autocapitalize="characters" spellcheck="false" required
-         aria-describedby="code-hint code-error" aria-invalid="true">
-  <p id="code-error" class="error">Enter all 10 characters, for example GE10482KA7.</p>
-</div>
-```
+| Data | Attributes | Notes |
+| --- | --- | --- |
+| Email | `type="email" autocomplete="email"` | Trim spaces. Accept anything with an `@`, then verify by sending |
+| Phone | `type="tel" autocomplete="tel"` | Accept spaces, dashes, and a plus; normalize on the server |
+| One-time code | `inputmode="numeric" autocomplete="one-time-code"` | One field, not six. Allow paste |
+| Card or numeric id | `inputmode="numeric"` | Not `type="number"`: it drops leading zeros and scrolls |
+| Quantity | `type="number" min="1" step="1"` | |
+| Money | `inputmode="decimal"` | Accept comma and point. Show the currency outside the field |
+| New password | `type="password" autocomplete="new-password"` | Show toggle. Rules visible before typing. Paste allowed |
+| Current password | `autocomplete="current-password"` | |
+| Name, address | `autocomplete="name"`, `street-address`, `postal-code`, `country` | Not every country has postal codes or states |
+| Birthday | Text parts or a masked field | Not a calendar that opens on this month |
 
-- The hint sits between label and field so it is read before typing and stays visible. Use it for format or source, not to repeat the label.
-- The error replaces or follows the hint under the field, tied with `aria-describedby`; set `aria-invalid` only while the field is invalid.
-- Reserve vertical space for the error line when a jumping layout would be disruptive.
-
-## Make typing easy
-
-| Input | Attributes and behavior |
-| --- | --- |
-| Email | `type="email"`, `autocomplete="email"`, no forced lowercase surprises |
-| Phone | `type="tel"`, `autocomplete="tel"`; accept spaces, dashes, and a leading plus |
-| Name | `autocomplete="name"` or given and family names; one field unless the system truly needs two; accept any script and length |
-| Address | Proper `autocomplete` tokens; do not split into more fields than the delivery needs |
-| One-time code | `inputmode="numeric"`, `autocomplete="one-time-code"`; one field that accepts a paste |
-| Card | Correct `autocomplete` tokens; format with spaces as typed without blocking paste |
-| Amount | `inputmode="decimal"`; accept both comma and point where the locale uses either; show currency outside the field |
-| Password | Show and hide control; allow paste and password managers; state the rules before typing, and show which are met |
-| Search | `type="search"`, a visible label or accessible name, clear button, submit on Enter |
-
-General rules: never disable paste; never clear a field on error; accept input leniently and normalize it (trim spaces, ignore case, strip separators) instead of rejecting it; keep the field's value when the user navigates back; save drafts of long forms automatically and say so.
+Text in fields is at least 16px on phones, or iOS zooms the page.
 
 ## Validation
 
-| When | Do |
+| Moment | Do |
 | --- | --- |
-| While typing | Nothing negative. Positive confirmation is fine for rules being met (password strength, username available) |
-| On leaving a field (blur) | Validate that field if it has content; show the error then |
-| After an error is shown | Re-validate as the user types so the error clears the moment it is fixed |
-| On submit | Validate everything; keep all values; focus the first invalid field; show a summary at the top of a long form linking to each problem |
-| Server-side errors | Map them to the field when possible; otherwise show at the form level with what to do |
+| While typing | Nothing, except help that counts down or confirms a rule being met |
+| Leaving a field that has content | Check format. Never complain about a field that is still empty |
+| Fixing an error | Clear the message as soon as the value is right |
+| Submit | Check all. Move focus to the summary, or to the first error when there are only one or two |
+| Server answer | Put each message at its field, keep all values |
 
-Messages say how to fix the problem in plain words and give an example when the format is not obvious. One message per field at a time. Do not disable the submit button to signal invalid input: people cannot tell why it is disabled. Leave it enabled and explain on submit. Disable it only while a submission is in progress.
+Do not disable the submit button because the form is incomplete. People press it to find out what is missing.
 
-## Choices
+Say how to fix it, in words that match the label: "Enter a date after today", not "Invalid input". Accept what can be understood instead of rejecting format: strip spaces from a card number, allow either date separator.
 
-- Fewer than about five options: show them all (radios or checkboxes). Hiding three options in a dropdown costs two extra interactions.
-- Preselect the most common choice when there is one and it is safe to assume; never preselect consent or paid add-ons.
-- Long lists get search. Country lists accept typing the name in the user's language.
-- Dependent fields appear in place when their condition is met, without moving what is above them.
+## Markup
 
-## Multi-step forms
+```html
+<form novalidate>
+  <div class="summary" role="alert" tabindex="-1" hidden></div>
 
-Use steps when the form is long, the sections are distinct, or later questions depend on earlier answers. Otherwise a single page with headed sections is faster.
+  <div class="field">
+    <label for="code">Shipment code</label>
+    <p class="hint" id="code-hint">On your receipt, for example GE-10482</p>
+    <input id="code" name="code" required autocapitalize="characters" spellcheck="false" aria-describedby="code-hint code-error">
+    <p class="error" id="code-error" hidden></p>
+  </div>
 
-- Show step names and position; allow going back without loss.
-- Validate each step before moving on.
-- Save progress automatically; let users resume on another device when the product supports accounts.
-- End with a review that shows every answer with an edit link, then a clearly labeled commit button.
-
-## Submission
-
-```text
-Idle:      [Create shipment]
-Pending:   [Creating…] spinner in place, same width, further clicks ignored
-Success:   Go to the result, or show a confirmation with the reference and next step
-Failure:   Message at the top and at the fields; everything still filled in; focus on the message
-Unknown:   "We are still confirming. Check status" before any retry of a non-repeatable action
+  <button>Find shipment</button>
+</form>
 ```
 
-The button label names the outcome ("Create shipment", "Save address", "Pay ₾48.00"), not "Submit".
+```javascript
+// messages: { fieldName: 'How to fix it' }. Works for client checks and for server answers.
+export function showErrors(form, messages) {
+  const entries = Object.entries(messages);
+  for (const input of form.querySelectorAll('[name]')) {
+    const slot = document.getElementById(`${input.id}-error`);
+    const message = messages[input.name];
+    input.toggleAttribute('aria-invalid', Boolean(message));
+    if (message) input.setAttribute('aria-invalid', 'true');
+    if (slot) { slot.textContent = message ?? ''; slot.hidden = !message; }
+  }
+  const summary = form.querySelector('.summary');
+  summary.hidden = entries.length < 2;
+  summary.replaceChildren();
+  if (!entries.length) return;
+  if (entries.length === 1) { form.elements[entries[0][0]].focus(); return; }
+  const list = document.createElement('ul');
+  for (const [name, message] of entries) {
+    const link = Object.assign(document.createElement('a'), { href: `#${form.elements[name].id}`, textContent: message });
+    link.addEventListener('click', event => { event.preventDefault(); form.elements[name].focus(); });
+    const item = document.createElement('li');
+    item.append(link);
+    list.append(item);
+  }
+  summary.append(`Fix ${entries.length} fields:`, list);
+  summary.focus();
+}
+```
 
-## Checks
+Messages go in through `textContent`, so a server message can never inject markup. The error is linked by `aria-describedby`, so it is read out with the field.
 
-| Check | Pass |
-| --- | --- |
-| Reduction | Every field justified; derivable and deferrable ones removed |
-| Labels | Visible, associated, in the user's words |
-| Keyboard | Logical tab order; Enter submits; correct mobile keyboards and autofill |
-| Errors | Specific, at the field, announced, values preserved, first invalid field focused |
-| Lenient input | Paste works; spaces, case, and separators tolerated |
-| Submission | No double submit; pending, success, failure, and unknown handled |
-| Narrow and zoomed | Usable at 320px and 200% zoom with the on-screen keyboard open |
+## Accessible authentication
+
+WCAG 2.2 requires sign-in without a memory or puzzle test unless there is an alternative. So allow paste and password managers, offer passkeys or an email link, and do not rely on puzzles. Do not ask for the same information twice in one process; fill it in or let people pick it.
+
+## Uploads
+
+Show accepted types and size before choosing. Offer a button as well as drag and drop. Show progress for each file, let each be removed, and keep the successful ones when one fails. Check on the server regardless.
+
+## Test
+
+Complete it with the keyboard only, with autofill, with a paste that has spaces, with every field wrong, with the server failing, with a double press on submit, and after going back a step.

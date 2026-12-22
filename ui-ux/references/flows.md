@@ -1,101 +1,68 @@
-# Flows, information architecture, and navigation
+# Flows, navigation, and onboarding
 
-Read when: Designing or reviewing a multi-step task, a site or app structure, navigation, onboarding, or settings.
+Read when: Designing or repairing a sequence of screens, a checkout, sign-up, onboarding, navigation, or information architecture.
 
-## Map the flow before the screens
+## Shorten the path first
 
-Write the flow as steps a person takes, with the system's response to each. Include where they come from, the unhappy branches, and how they come back later.
+Write the current path as a list, one line for each thing the person must do, read, or decide. Then go through it:
+
+| Question | Action |
+| --- | --- |
+| Do we already know this? | Remove the question; show the known value with a way to change it |
+| Can nearly everyone use one answer? | Make it the default |
+| Do we need it now? | Ask at the moment it matters |
+| Does this step exist for us, not for them? | Move it after the goal, or drop it |
+| Can it be undone? | Then no confirmation |
+| Are they waiting? | Let them continue meanwhile |
 
 ```text
-Flow: Send a parcel abroad (returning customer, phone)
-Entry:    Home → "Send a parcel"            (also: deep link from SMS reminder)
-1. Destination country and weight           → price and delivery time shown at once
-2. Recipient                                → saved recipients first; new one inline
-3. Pickup or drop-off                       → nearest drop-off preselected from last time
-4. Review                                   → total, date, what is prohibited; edit links
-5. Pay                                      → saved card default; failure keeps everything
-Done:     Tracking code, label download, "what happens next"
-Branches: Prohibited item → explain and stop, with alternatives
-          Payment unknown outcome → "We are confirming your payment" + status check
-          Abandoned at step 3 → draft kept; resume from home
+Before (9)                              After (4)
+Create account                          Enter address      (saved one is preselected)
+Verify email                            Choose delivery    (cheapest that arrives in time is selected)
+Fill profile                            Pay
+Enter address                           Done               ("Save these details with a password?")
+Enter address again for billing
+Choose delivery
+Enter card
+Review
+Confirm
 ```
 
-Then challenge every step:
+## One page or several steps
 
-| Question | Typical result |
+| Use one page when | Use steps when |
 | --- | --- |
-| Can the system already know this? | Prefill from account, history, location, or the previous step |
-| Can this be decided later or never? | Move optional choices after the main task, or to settings |
-| Can two steps become one screen without crowding? | Merge when the inputs are related and few |
-| Does one step hide a hard decision? | Give it its own screen with the information needed to decide |
-| What does the user fear here? | Show price, commitment, and reversibility before they ask |
-| Where can they leave and return? | Save progress automatically and say so |
+| There are few fields and they belong together | Later questions depend on earlier answers |
+| People compare or go back and forth | Each part needs concentration or a different document |
+| Experts repeat it daily | It is rare and unfamiliar |
 
-Count the required inputs and decisions before and after. A redesign that keeps the same count has only changed the paint.
+For steps: show where they are and how many remain, make Back safe and lossless, keep each step's URL, save progress, and show everything together before anything irreversible. Never put a price, a requirement, or an account wall at the end that could have been stated at the start.
 
-## Principles for steps
+## Leaving and returning
 
-- **Show the outcome early.** Price, time, and eligibility appear as soon as they can be computed, not at the end.
-- **One decision per moment.** A screen may hold several fields, but only one thing to think about.
-- **Progress is honest.** Show steps when there are three or more and the count is fixed. Do not show a progress bar that lies or resets.
-- **Back never destroys.** Going back keeps what was entered. Browser back works.
-- **The exit is always visible.** Cancel or close is present and says what will happen to the work.
-- **Review before commitment.** Anything that costs money, sends something, or deletes something gets a summary with edit links.
-- **End with what happens next.** A success screen states the result, the reference, and the next step, not just "Success".
-
-## Information architecture
-
-Structure follows the user's mental model, not the organization chart or the database schema.
-
-1. List the things users look for and do, in their words (from support questions, search logs, or the brief; otherwise mark as Assumed).
-2. Group by task or object as users would, and name the groups with their words. If a label needs explaining, it is the wrong label.
-3. Keep top-level navigation short: roughly five to seven items; the most used first. Everything else goes one level down, into search, or away.
-4. Each item lives in one place. Cross-link instead of duplicating.
-5. Test the structure by picking five real tasks and tracing the clicks. If a common task takes more than about three steps or a guess, restructure.
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Users rely on search for everything | Labels do not match their words | Rename using their vocabulary |
-| "Settings" or "More" is enormous | Structure avoided decisions | Group by task; move frequent items into context |
-| Same item in three menus | No clear home | Choose one home and link to it |
-| Deep nesting | Categories too fine | Flatten; use filters instead of levels |
+People get interrupted. Design the return: a draft is saved and named, the link in the email opens the right place, sign-in comes back to where they were, and an expired session keeps the unsent form. If the thing they return to has changed or gone, say so.
 
 ## Navigation
 
-| Situation | Pattern | Notes |
-| --- | --- | --- |
-| Up to about five top-level destinations on a phone | Bottom tab bar | Labels always visible; current tab marked by more than color |
-| Many sections on desktop | Side navigation | Grouped, collapsible, current item marked; do not hide behind a hamburger on wide screens |
-| Few sections, content-led site | Top navigation | Keep to one row; overflow goes into a labeled "More" |
-| Hierarchy deeper than two levels | Breadcrumbs plus page title | Breadcrumb reflects structure, not history |
-| Many known commands for expert users | Command palette | An addition to visible navigation, never a replacement |
-| Switching views of the same data | Tabs or a segmented control | Tabs do not navigate away or submit |
+- Group by what people look for, in their words, not by your departments or database tables. If you cannot test with people, use the terms found in support messages and search logs.
+- Five to seven top-level items. More means that grouping is missing.
+- Show the current place in the navigation, the page title, and the URL, all agreeing.
+- The Back button always does what it says. Filters, tabs, and open details that people would want to share or return to belong in the URL.
+- On a phone, put the three to five most used destinations in view. A menu icon hides everything equally.
+- Search supplements navigation. It cannot rescue labels nobody understands.
+- Settings: group by the thing being changed. Save each immediately with feedback, or the whole page with one button. Do not mix the two on a page.
 
-Every screen answers three questions without effort: where am I, what can I do here, and how do I get back. The page title matches the link that led to it.
+## Onboarding
 
-## Onboarding and first use
+The first session has one purpose: reaching the first useful result. Tours that point at buttons are skipped and forgotten.
 
-- Let people reach value first. Ask for sign-up, permissions, and preferences at the moment each becomes necessary, with the reason stated.
-- Do not teach with tours and tooltips what the interface should make obvious. A tour is evidence of a discoverability problem.
-- The first-run empty state is the onboarding: it says what this area is for and offers the one action that starts it, ideally with a real example or sample data that can be removed.
-- Ask only for what is needed to begin. Every extra question at sign-up loses people.
-- Permission prompts (notifications, location, camera) come after an explanation in the product's own UI, triggered by a user action that needs it.
+1. Name the first result. "A parcel is being tracked", not "the profile is complete".
+2. Take out everything between arrival and that result.
+3. Start with something real: an import, a template, or sample data that is clearly marked and easy to remove.
+4. Explain things where they are used, once.
+5. Ask for permissions (notifications, location) at the moment they make sense, after saying why.
+6. Let people skip, and let them find it again.
 
-## Settings
+## Finding what is wrong with an existing flow
 
-- Organize by what the user wants to change, in their words; search if there are many.
-- Show the current value in the list so the page answers questions without drilling in.
-- Apply simple toggles immediately with clear feedback; use an explicit save only for forms where changes are related, and then warn about unsaved changes on leaving.
-- Destructive and irreversible settings sit apart, at the end, with a confirmation that names the consequence.
-- Good defaults matter more than many options. Each setting is a decision pushed onto the user.
-
-## Checks
-
-| Check | Pass |
-| --- | --- |
-| Contract | Each step maps to something the user or the system truly needs |
-| Reduction | Inputs and decisions were counted and reduced |
-| Branches | Failure, unknown outcome, abandonment, and return are designed |
-| Orientation | Location, available actions, and the way back are evident on every screen |
-| Labels | Navigation uses the audience's words; no item needs explanation |
-| First use | Value is reachable before sign-up friction where the product allows |
+Walk through it with a real goal and note every moment you hesitate, look for something, reread, guess, or go back. Each is a finding. Then check the edges: arriving from a direct link, with no data, signed out, on a second device, and after an error. If analytics exist, start with the step people abandon and the control they press repeatedly.

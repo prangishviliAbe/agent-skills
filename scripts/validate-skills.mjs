@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Structural validation only; behavioral evaluation lives in tests/evals/.
 import { readdirSync, readFileSync, lstatSync, existsSync } from 'node:fs';
+import * as nodeModule from 'node:module';
 import { join, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
@@ -9,6 +10,8 @@ import MarkdownIt from 'markdown-it';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const AUTHOR = 'Skill by **Abe Prangishvili** — [github.com/prangishviliAbe/agent-skills](https://github.com/prangishviliAbe/agent-skills)';
 const markdown = new MarkdownIt();
+// Node 22.13+ can parse JavaScript and TypeScript without running it. Older versions skip that check.
+const parseScript = nodeModule.stripTypeScriptTypes?.bind(nodeModule);
 const inside = (root, path) => {
   const rel = relative(root, path);
   return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
@@ -104,7 +107,7 @@ export function validateRepository(root = ROOT) {
           else if (lang === 'yaml' || lang === 'yml') {
             const parsed = parseDocument(token.content, { uniqueKeys: true });
             if (parsed.errors.length) throw new Error(parsed.errors[0].message);
-          }
+          } else if (parseScript && ['javascript', 'js', 'typescript', 'ts'].includes(lang)) parseScript(token.content, { mode: 'strip' });
         } catch (e) { error(where, `invalid ${lang} code block (line ${line}): ${e.message.split('\n')[0]}`); }
       };
       function visit(items) {
@@ -116,6 +119,9 @@ export function validateRepository(root = ROOT) {
         }
       }
       visit(tokens);
+      for (const [, name] of text.matchAll(/\bscripts\/([\w.-]+\.m?js)\b/g)) {
+        if (!files.includes(join(dir, 'scripts', name))) error(where, `mentions a script that is not in this skill: scripts/${name}`);
+      }
       const edges = [];
       for (const link of links) {
         if (!link || /^(https?:|mailto:|#)/i.test(link)) continue;

@@ -1,300 +1,167 @@
 # Recipes
 
-Read when: Implementing a specific interaction: press feedback, menu, dialog, accordion, toast, list reorder, page or view transition, scroll-linked effect, drag, or loading state.
+Read when: Implementing press feedback, a menu, dialog, drawer, accordion, toast, tabs indicator, list change, or loading state.
 
-Each recipe states purpose, values, interruption behavior, and reduced-motion variant. Tokens (`--dur-*`, `--ease-*`) are the ones defined in the motion system. Check browser support for the newer CSS features against the project's targets; every recipe below degrades to an instant, working state change when a feature is missing.
+Tokens come from [timing.md](timing.md). Newer CSS features used here degrade to an instant change where they are missing, which is acceptable. The dialog and menu were run through `motion-check.mjs`, including reversal and reduced motion. The accordion was checked by sampling its height, because Chrome does not list `::details-content` transitions among the page's animations.
 
-## Press and hover feedback
-
-Purpose: confirm that the control received the input.
+## Press and hover
 
 ```css
 .button {
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-instant) var(--ease-out);
+  transition: background-color var(--motion-instant) linear, transform var(--motion-instant) var(--ease-enter);
 }
-@media (hover: hover) {
-  .button:hover { background-color: var(--accent-hover); }
-}
+@media (hover: hover) { .button:hover { background-color: var(--accent-hover); } }
 .button:active { transform: scale(0.98); }
-
-@media (prefers-reduced-motion: reduce) {
-  .button { transition: background-color var(--dur-fast) linear; }
-  .button:active { transform: none; }
-}
+@media (prefers-reduced-motion: reduce) { .button:active { transform: none; } }
 ```
 
-Name the properties; never `transition: all`. Hover styles sit behind `(hover: hover)` so touch devices do not get stuck hover states. No lift, glow, or scale-up on hover.
+`(hover: hover)` prevents the hover color from sticking after a tap. Links and rows change tone only.
 
-## Menu or popover
+## Menu and popover
 
-Purpose: show that the surface belongs to its trigger.
+Uses the `popover` attribute, which brings light dismiss, Escape, and the top layer.
 
 ```css
 .menu {
-  transform-origin: top left;               /* the corner nearest the trigger */
+  transform-origin: top left;
   opacity: 0;
-  transform: scale(0.97);
+  transform: scale(0.97) translateY(-4px);
   transition:
-    opacity var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out),
-    overlay var(--dur-fast) allow-discrete,
-    display var(--dur-fast) allow-discrete;
+    opacity 100ms linear, transform 100ms var(--ease-exit),
+    overlay 100ms allow-discrete, display 100ms allow-discrete;
 }
 .menu:popover-open {
   opacity: 1;
   transform: none;
+  transition-duration: var(--motion-quick);
+  transition-timing-function: var(--ease-enter);
 }
 @starting-style {
-  .menu:popover-open { opacity: 0; transform: scale(0.97); }
+  .menu:popover-open { opacity: 0; transform: scale(0.97) translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu, .menu:popover-open { transform: none; }
 }
 ```
 
-This uses the native `popover` attribute, which supplies light dismiss, Escape, and top-layer placement. `@starting-style` and discrete transitions of `display` and `overlay` are progressive: without them the menu simply appears. Keyboard-opened menus should feel instant; keep this at the fast token.
+Timing written on the open state applies to opening, and timing on the base state to closing. `@starting-style` has the specificity of its selector, so it must come after the open rule.
 
-## Modal dialog
-
-Purpose: mark a focused interruption and its dismissal.
+## Dialog
 
 ```css
-dialog {
+.dialog {
   opacity: 0;
-  transform: translateY(var(--shift-m)) scale(0.98);
+  transform: translateY(8px) scale(0.985);
   transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out),
-    overlay var(--dur-base) allow-discrete,
-    display var(--dur-base) allow-discrete;
+    opacity 140ms linear, transform 140ms var(--ease-exit),
+    overlay 140ms allow-discrete, display 140ms allow-discrete;
 }
-dialog[open] {
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition: background-color 140ms linear, overlay 140ms allow-discrete, display 140ms allow-discrete;
+}
+.dialog[open] {
   opacity: 1;
   transform: none;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-enter);
 }
+.dialog[open]::backdrop { background: rgb(0 0 0 / 0.45); }
 @starting-style {
-  dialog[open] { opacity: 0; transform: translateY(var(--shift-m)) scale(0.98); }
-}
-dialog::backdrop {
-  background-color: rgb(0 0 0 / 0);
-  transition:
-    background-color var(--dur-base) linear,
-    overlay var(--dur-base) allow-discrete,
-    display var(--dur-base) allow-discrete;
-}
-dialog[open]::backdrop { background-color: rgb(0 0 0 / 0.4); }
-@starting-style {
-  dialog[open]::backdrop { background-color: rgb(0 0 0 / 0); }
+  .dialog[open] { opacity: 0; transform: translateY(8px) scale(0.985); }
+  .dialog[open]::backdrop { background: rgb(0 0 0 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  dialog, dialog[open] { transform: none; }
+  .dialog, .dialog[open] { transform: none; }
 }
 ```
 
-Open with `showModal()` and close with `close()`. The browser handles focus containment, Escape, inert background, and focus return. Because the exit is a CSS transition on the element's own state, reopening during the exit simply reverses it; there is no timer to go stale. Do not add a backdrop blur.
+Open with `showModal()`, close with `close()`, and nothing else. There is no timer and no closing state, so there is nothing to go wrong when it is reopened halfway. A drawer is the same with `transform: translateX(100%)`, 280ms in and 220ms out, attached to its edge.
 
-## Accordion or disclosure
-
-Purpose: show that content expands from its heading, without animating `height` to an unknown value.
+## Accordion
 
 ```css
-.panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-base) var(--ease-in-out);
+.disclosure { interpolate-size: allow-keywords; }
+.disclosure::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size var(--motion-base) var(--ease-move), content-visibility var(--motion-base) allow-discrete;
 }
-.panel[data-open="true"] { grid-template-rows: 1fr; }
-.panel > .panel-inner {
-  min-block-size: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: visibility 0s var(--dur-base);
-}
-.panel[data-open="true"] > .panel-inner {
-  visibility: visible;
-  transition-delay: 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .panel, .panel > .panel-inner { transition: none; }
-}
+.disclosure[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .disclosure::details-content { transition: none; } }
 ```
 
-The trigger is a `button` with `aria-expanded` and `aria-controls`. The `visibility` switch removes collapsed content from the tab order and from assistive technology. This animates layout, which is acceptable for a single panel; do not run many at once on a heavy page without measuring. Where supported, `interpolate-size: allow-keywords` lets `height: auto` transition directly.
+For `<details class="disclosure">`. Where `interpolate-size` is not supported it opens at once and still works. If the animation is required everywhere, animate `grid-template-rows` from `0fr` to `1fr` on a wrapper, with `overflow: hidden` and `min-block-size: 0` on the child, and `visibility: hidden` when closed so that its links leave the tab order. Both run layout on every frame, which is fine for one short panel and not for ten.
 
 ## Toast
 
-Purpose: announce a result without stealing focus.
-
 ```css
-.toast {
-  transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
-}
-.toast[data-state="closed"] {
+.toast { transition: opacity 200ms linear, transform 200ms var(--ease-enter); }
+.toast[data-leaving] {
   opacity: 0;
-  transform: translateY(var(--shift-l));
-  transition-duration: 150ms;
-  transition-timing-function: var(--ease-in);
+  transform: translateY(12px);
+  transition: opacity 150ms linear, transform 150ms var(--ease-exit);
 }
-@starting-style {
-  .toast { opacity: 0; transform: translateY(var(--shift-l)); }
-}
+@starting-style { .toast { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) {
-  .toast, .toast[data-state="closed"] { transform: none; }
+  .toast, .toast[data-leaving] { transition-property: opacity; transform: none; }
+  @starting-style { .toast { transform: none; } }
 }
 ```
-
-Enters from the edge it is anchored to. Pause its dismiss timer on hover and focus. When several stack, move the existing ones with a transform transition instead of letting them jump. The container is a `role="status"` region that exists before the first toast is inserted.
-
-## Reorder, insert, and remove (FLIP)
-
-Purpose: let the eye follow items to their new positions.
 
 ```javascript
-export function flip(elements, mutate, { duration = 220, easing = 'cubic-bezier(0.4, 0, 0.2, 1)' } = {}) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const first = new Map(elements.map(el => [el, el.getBoundingClientRect()]));
-  mutate();                                   // change the DOM or layout
-  if (reduce) return;
-  for (const el of elements) {
-    if (!el.isConnected) continue;
-    const from = first.get(el);
-    const to = el.getBoundingClientRect();
-    const dx = from.left - to.left;
-    const dy = from.top - to.top;
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-    el.animate(
-      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-      { duration, easing }
-    );
-  }
+export function dismiss(toast) {
+  if (toast.hasAttribute('data-leaving')) return;
+  toast.setAttribute('data-leaving', '');
+  Promise.allSettled(toast.getAnimations().map(animation => animation.finished)).then(() => toast.remove());
 }
 ```
 
-All measurements happen before any write, so there is one layout pass. Calling it again mid-animation works: the first measurement includes the in-flight transform, so items continue from where they visibly are. DOM order stays the source of truth for focus and reading order. If the project already uses a library with layout animation, use that instead of adding this.
+`getAnimations()` flushes styles, so it includes the transition that was just triggered. If there is none, the list is empty and the toast is removed at once. That is why this never gets stuck. Pause the timer on hover and focus, and put toasts in a `role="status"` region that is there from the start.
 
-## View transition between states or pages
-
-Purpose: continuity between two views, with one element optionally carried across.
+## List changes
 
 ```javascript
-export function changeView(update) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || typeof document.startViewTransition !== 'function') {
-    return Promise.resolve().then(update);
+// Runs `change`, then lets each surviving item slide from its old place to its new one.
+export function animateLayout(items, change, { duration = 240, easing = 'cubic-bezier(0.45, 0, 0.15, 1)' } = {}) {
+  const before = new Map([...items].map(item => [item, item.getBoundingClientRect()]));
+  for (const item of before.keys()) for (const running of item.getAnimations()) if (running.id === 'layout') running.cancel();
+  change();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const moves = [];
+  for (const [item, old] of before) {
+    if (!item.isConnected) continue;
+    const now = item.getBoundingClientRect(), x = old.left - now.left, y = old.top - now.top;
+    if (Math.abs(x) + Math.abs(y) > 1) moves.push([item, x, y]);
   }
-  return document.startViewTransition(update).updateCallbackDone;
+  for (const [item, x, y] of moves) item.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration, easing, id: 'layout' });
 }
 ```
 
-```css
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--dur-base);
-  animation-timing-function: var(--ease-in-out);
-}
-.product-image[data-active="true"] { view-transition-name: product-image; }
-```
+The first measurement includes any motion in progress, so calling it again halfway continues smoothly. The measurements are all taken before the first animation starts, so the browser lays out once. Keep the DOM order correct, since that is what the keyboard and screen readers follow. In a project that already uses Motion, use its `layout` prop instead.
 
-`update` performs the actual DOM change and is never called twice: an animation failure must not repeat a mutation. Each `view-transition-name` must be unique among rendered elements at the moment of capture, so assign it only to the element involved. The page is not interactive during the transition, which is one more reason to keep it short. Cross-document transitions, where the project's browsers support them, are enabled in CSS with `@view-transition { navigation: auto; }`.
+## Sliding tab indicator
 
-## Scroll-linked progress
-
-Purpose: show reading position. This is the main legitimate scroll-linked effect; parallax and scroll-triggered entrances are not.
-
-```css
-.reading-progress {
-  position: fixed;
-  inset: 0 0 auto 0;
-  block-size: 3px;
-  background: var(--accent);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-}
-@supports (animation-timeline: scroll()) {
-  .reading-progress {
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-@keyframes reading-progress {
-  to { transform: scaleX(1); }
-}
-```
-
-Runs off the main thread where supported and is simply absent elsewhere. `animation-timeline` must be declared after the `animation` shorthand, which resets it. Do not replace it with a scroll event listener that writes styles every frame unless the indicator is essential.
-
-## Drag to dismiss
-
-Purpose: direct manipulation of a sheet or card. The surface tracks the pointer exactly, then settles according to distance and velocity.
-
-```javascript partial
-function enableDragDismiss(sheet, { onDismiss }) {
-  let startY = 0, lastY = 0, lastTime = 0, velocity = 0, dragging = false;
-
-  const setOffset = y => { sheet.style.transform = `translateY(${Math.max(0, y)}px)`; };
-
-  const settle = dismiss => {
-    const from = sheet.style.transform || 'none';
-    const to = dismiss ? 'translateY(100%)' : 'none';
-    sheet.style.transform = dismiss ? to : '';
-    const animation = sheet.animate([{ transform: from }, { transform: to }], {
-      duration: 200, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-    });
-    if (dismiss) animation.finished.then(onDismiss, () => {});
-  };
-
-  sheet.addEventListener('pointerdown', event => {
-    if (!event.isPrimary) return;
-    dragging = true;
-    startY = lastY = event.clientY;
-    lastTime = event.timeStamp;
-    sheet.getAnimations().forEach(a => a.cancel());
-    sheet.setPointerCapture(event.pointerId);
-  });
-  sheet.addEventListener('pointermove', event => {
-    if (!dragging) return;
-    const dt = event.timeStamp - lastTime;
-    if (dt > 0) velocity = (event.clientY - lastY) / dt;     // px per ms
-    lastY = event.clientY;
-    lastTime = event.timeStamp;
-    setOffset(event.clientY - startY);
-  });
-  const end = event => {
-    if (!dragging) return;
-    dragging = false;
-    const distance = event.clientY - startY;
-    const cancelled = event.type === 'pointercancel';
-    settle(!cancelled && (distance > sheet.offsetHeight * 0.4 || velocity > 0.5));
-  };
-  sheet.addEventListener('pointerup', end);
-  sheet.addEventListener('pointercancel', end);
-}
-```
-
-Requirements around it: `touch-action: none` on the drag handle only, so content still scrolls; a visible close button and Escape as non-gesture alternatives; no dismissal on `pointercancel`; with reduced motion, keep tracking (it is direct manipulation) but settle instantly. A spring from the project's animation library gives a better settle because it carries the release velocity.
+Move one element under the tabs with `transform: translateX(...) scaleX(...)` over 180ms, measured from the selected tab. Change the panel's content at once. Recalculate on resize and after fonts load. Under reduced motion it jumps.
 
 ## Loading
 
-| Wait | Motion |
+| Wait | Show |
 | --- | --- |
-| Under about 300ms | None |
-| Short, unknown length | Small spinner in the control or region, appearing after a short delay |
-| Content region | Skeleton matching the final layout, cross-fading to content in about 150ms |
-| Long, measurable | Determinate progress bar that only moves forward |
+| Under 300ms | Nothing |
+| Unknown | A spinner in the control or region, faded in after 300ms |
+| A region of content | A still skeleton in the final shape, then a 150ms fade |
+| Known length | A bar that only moves forward, eased between updates |
 
-A skeleton does not need shimmer. If the brand wants it, keep the sweep slow and low-contrast, and stop it under reduced motion.
+Shimmer is not needed. If the brand wants it, make it slow and faint and stop it under reduced motion.
 
-## Not recipes
+## Requests that need a better answer
 
-| Request | Response |
+| Asked for | Offer |
 | --- | --- |
-| "Make sections animate in as you scroll" | Show content immediately. If one key figure benefits from a reveal, do that one, once, and keep it visible without JavaScript |
-| "Add a hover effect to the cards" | If cards are links, a border or tone change. If they are not, none |
-| "Animate the numbers counting up" | Show the number |
-| "Add smooth scrolling" | Native scrolling; `scroll-behavior: smooth` for in-page anchors with a reduced-motion override |
-| "Make the hero more dynamic" | Improve the content and composition; consider a single purposeful product demonstration that the user can pause |
-| "Add a page loader animation" | Make the page fast; show real content or a skeleton |
+| "Animate sections as you scroll" | Everything visible at once; one figure that explains itself through motion, if there is such a figure |
+| "Hover effects on the cards" | If they are links: tone, border, and an underlined title. If not: none |
+| "Count the numbers up" | The number, with a comparison that gives it meaning |
+| "Make the hero dynamic" | A real, pausable demonstration of the product, or a stronger still image |
+| "Smooth scrolling" | Native scrolling; `scroll-behavior: smooth` for in-page links when motion is allowed |
+| "A page loader" | Make the page faster; stream or show a skeleton |

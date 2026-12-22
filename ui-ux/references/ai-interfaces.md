@@ -1,86 +1,64 @@
-# AI features in an interface
+# Interfaces for AI features
 
-Read when: Designing generation, chat, streaming output, tool or agent activity, citations, drafts, approvals, or any feature whose output is uncertain.
+Read when: Designing chat, generation, summaries, suggestions, or an agent that acts for the user.
 
-AI features fail in two ways: they overstate what the system knows or did, and they dress the feature in sparkles, gradients, and pulsing dots instead of designing its states. Treat an AI feature as a slow, fallible collaborator: show its work honestly, keep the user in control, and use the product's ordinary visual language.
+The special problem is that results are slow, uneven, and sometimes confidently wrong. The interface has to let people judge the output, correct it cheaply, and stay in control.
 
-## Contract
+## Do you need a chat?
 
-| Moment | Requirement |
+A blank box makes the person do the design work. Use chat when the request is open and develops over several turns. For a known task, use a button in the right place ("Summarize this thread"), a filled form to correct, or a suggestion in the text. Put it where the work is, not on a separate page.
+
+## Before
+
+- Say what it can do with two or three real examples from this person's data, which run when pressed.
+- Say what it will read and, if it matters, who will see it.
+- Let people attach the actual thing instead of describing it.
+
+## While it works
+
+| Wait | Show |
 | --- | --- |
-| Before | Say what the feature does and what data it uses, at the point of use. A good input beats a blank box: offer real starting points based on the user's context, not generic prompt chips |
-| Submit | Immediate acknowledgment; the input stays visible and editable for a follow-up |
-| Waiting | Honest status in words ("Reading 3 documents…"). Show steps when they are real. Always offer Stop |
-| Streaming | Text appears stably without reflowing what was already read; auto-scroll only while the user is at the bottom, and stop following when they scroll up; provide a "jump to latest" control |
-| Complete | Mark the result as finished; offer the actions that fit: copy, edit, insert, regenerate, give feedback |
-| Partial or stopped | Keep what was produced, mark it incomplete, allow continue or retry |
-| Failure or refusal | Say what could not be done and what the user can try; never present a failure as a result |
-| Long tasks | Let the user leave and return; notify on completion; keep a history of results |
+| Under a second | Nothing special |
+| Seconds, text | Streaming, in its final place and format |
+| Seconds, not text | What it is doing, in terms of the task |
+| Minutes | Steps with status, partial results, permission to leave, and a notification at the end |
 
-## Trust
+Always offer Stop, and keep what was produced. Streaming text must not pull the page: follow the end only while the person is already at the end. For screen readers, announce the start and the completed answer, not every token.
 
-| Concern | Design |
+## The result
+
+- Show the answer in the form it will be used in: a table, a diff, a draft in the editor.
+- Link claims to their source, at the sentence, opening at the right passage. Check that the source supports the claim before showing the link.
+- State doubt concretely: "The contract does not give an end date" is useful. "AI can make mistakes" under every message is wallpaper.
+- Mark what is quoted, what is calculated, and what is suggested.
+- Percent confidence is misleading unless it has been calibrated.
+
+## Correcting
+
+Editing directly must be faster than prompting again. Offer: edit in place, retry with a change, go back to the previous version, and accept part of it. Keep the person's prompt after an error. Never overwrite their own text; put suggestions next to it until they are accepted.
+
+## Acting for someone
+
+| Risk of the action | Interface |
 | --- | --- |
-| Generated versus source | Visually and textually distinguish generated text from quoted source material and from the user's own content |
-| Sources | Cite next to the claim, linking to the exact passage; never show citations that were not actually used |
-| Uncertainty | State it in words where it matters ("Based on the contract only; no payment records were available"). Do not invent confidence percentages |
-| Errors in output | Make verification easy: show the source beside the summary, show a diff for edits, show the data behind a number |
-| Actions with side effects | Draft first. Show exactly what will be sent, changed, or bought, and require an explicit confirmation unless the user has granted standing permission for that exact action |
-| Unknown outcome of an action | Check the authoritative state before reporting or retrying |
-| Reversibility | Changes made by AI are undoable, with history; overwriting user work silently is never acceptable |
-| Memory and data | Say what is remembered and let the user see and remove it |
+| Reading and drafting | Do it. Show what was used |
+| Reversible change | Do it, report it, offer Undo |
+| Sends, publishes, pays, deletes, or shares | Show the exact content, recipient, and amount, built from the actual call. The button names it: "Send to 3 clients" |
+| Repeated and approved before | Let the person allow this kind within limits, visibly and revocably |
 
-## Showing agent or tool activity
+- Keep a readable history: what was done, when, on what basis, with Undo where possible.
+- Stop works at any moment and says what had already happened.
+- When it is stuck, it asks one specific question and shows the work so far.
+- Partial success is reported as such: "Updated 41 of 44 records. These 3 need you."
 
-- Show a short, user-facing summary of what is happening and what it means for them, with details available on demand. Raw parameters and logs stay out of the main flow unless the user is a developer.
-- Use the tense that is true: "Searching…" while it is happening, "Searched 12 files" when done, "Could not reach the calendar" on failure.
-- Do not fabricate reasoning or display hidden chain-of-thought as a feature. Show actions taken and evidence used.
-- Ask for approval at the right granularity: once per meaningful decision, not for every trivial step, and never bundled so that a risky action hides among safe ones.
-- Queue, don't block: the user can keep working or add instructions while a task runs.
+## Failure
 
-## Visual language
+Distinguish "could not reach the service", "will not do this", and "found nothing". Each needs a different next step. Provide the manual way to finish the task, since the feature will be unavailable sometimes.
 
-Use the product's normal typography, color, and components. Do not add: sparkle or wand icons as the feature's identity; purple or rainbow gradients to mark "AI"; glowing borders around inputs; pulsing dots as fake activity; typing effects that slow down already-available text; shimmer on text; decorative "thinking" animations. A plain label, a stop control, and accurate status are enough. If the feature needs a mark, name it in words.
+## Appearance
 
-Streaming is real progress and may be shown as it arrives. Artificially animating text that is already complete is decoration and delays reading.
+It is a feature of this product, so it looks like the product. Sparkle icons, purple gradients, glowing borders, and robot faces say "AI" and tell nobody what it does. A clear verb does.
 
-## Input design
+## Test with
 
-- The input states what can be asked and shows a few specific examples drawn from the user's own context.
-- Multi-line input grows with content up to a limit; Enter and Shift+Enter behavior is stated or conventional; the send control is disabled only while empty or submitting.
-- Attachments, selected context, and scope ("this document", "all shipments this month") are visible and removable before sending.
-- Editing and resubmitting a previous request is possible without retyping.
-
-## Accessibility
-
-- Announce start and completion through a polite status region; do not announce every token.
-- The stop control is reachable by keyboard immediately after submit.
-- Focus does not jump while content streams.
-- Generated content uses real headings, lists, and tables so it can be navigated.
-- Respect reduced motion: no animated cursors or streaming flourishes beyond the text itself.
-
-## Example: contract summary with an email draft
-
-```text
-Input:     User selects a contract and chooses "Summarize".
-Status:    "Reading the contract (14 pages)…" with Stop.
-Output:    Summary streams in; each point links to its clause; marked "Generated summary".
-Complete:  Copy, Edit, Regenerate. Note: "Covers this contract only."
-Stopped:   Partial summary kept and labeled "Incomplete: stopped at section 6". [Continue]
-Failure:   "We could not read pages 9 to 11 (scanned images)." Summary of the rest remains.
-Next:      "Draft an email to the client" produces an editable draft with recipient and
-           subject shown. Nothing is sent until the user selects "Send email".
-Unknown:   If sending times out: "We have not confirmed this email was sent." [Check status]
-Announce:  "Summary ready" on completion; no per-token announcements.
-```
-
-## Checks
-
-| Check | Pass |
-| --- | --- |
-| Honesty | Status, sources, and outcomes reflect what actually happened |
-| Control | Stop, edit, undo, and regenerate available where they apply |
-| Side effects | Nothing external happens without a preview and an explicit action |
-| Failure | Partial results kept; failures and refusals explained |
-| Visual restraint | No AI-specific ornament; ordinary product styling |
-| Scroll and focus | Streaming does not move the reader or the focus |
+An empty answer, a very long one, a wrong one with sources that do not support it, a refusal, a cut connection halfway, two requests at once, instructions hidden inside a document, and a person who does not know what to ask.

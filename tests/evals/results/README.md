@@ -1,6 +1,6 @@
 # Refinement evaluation record
 
-> These records describe evaluations of an earlier revision of the skills. All six skills were rewritten afterwards (new reference files, a bundled scanner in `anti-ai-slop-design`, restructured entrypoints). The rewritten content passed structural validation and the automated suite, and the scanner was exercised on a fixture, but the behavioral scenarios below have **not been re-run** against it. Treat the results as historical until they are repeated.
+> **Historical.** These records describe an earlier generation of the skills. On 22 December 2026 all six were replaced by newly written ones with different references and bundled tools. The behavioral scenarios have **not been run** against the new versions. What has been run on them is the automated suite described in the [repository README](../../../README.md).
 
 The three independent evaluators received only the selected skills, their task inputs, and the necessary synthetic description/log. They did not receive the reviewer rubrics or implementation conclusions. The skill content evaluated is included in the same revision as this record.
 

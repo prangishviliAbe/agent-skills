@@ -11,7 +11,7 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "markdown-it": "14.3.2",
+    "markdown-it": "14.3.4",
     "yaml": "2.9.1"
   }
 }

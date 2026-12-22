@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as nodeModule from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -98,4 +99,16 @@ test('JSON and YAML code blocks must parse unless marked partial', t => {
   f.body(fence('yaml', 'a: [unclosed')); assert.match(f.errors(), /invalid yaml/);
   f.body(fence('json partial', '{ "a": ... }')); assert.equal(f.errors(), '');
   f.body(fence('json', '{ "a": 1 }') + '\n\n' + fence('yaml', 'a: 1')); assert.equal(f.errors(), '');
+});
+test('JavaScript and TypeScript blocks must parse unless marked partial', { skip: nodeModule.stripTypeScriptTypes ? false : 'this Node version cannot parse TypeScript' }, t => {
+  const f = fixture(t); f.body('```typescript\nconst n: number = 1;\n```\n\n```javascript partial\nreturn (\n```');
+  assert.equal(f.errors(), '');
+  f.body('```javascript\nconst = 1;\n```');
+  assert.match(f.errors(), /invalid javascript code block/);
+});
+test('a mentioned script must exist in the same skill', t => {
+  const f = fixture(t); f.body('Run `node scripts/tool.mjs`.');
+  assert.match(f.errors(), /not in this skill: scripts\/tool\.mjs/);
+  f.write('scripts/tool.mjs', '// ok');
+  assert.equal(f.errors(), '');
 });

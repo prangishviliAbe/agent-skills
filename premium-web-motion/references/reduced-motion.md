@@ -1,97 +1,80 @@
-# Reduced motion and motion safety
+# Reduced motion
 
-Read when: Adding any animation, or auditing a site for motion accessibility.
+Read when: Implementing or reviewing motion for people who asked their system to reduce it, or anything that moves on its own.
 
-Some people get dizzy, nauseous, or distracted by on-screen movement, and they say so through the operating system's reduced-motion setting. Honoring it is a WCAG expectation and part of the design, not an afterthought. Reduced motion does not mean no feedback: it means no travel, zoom, or spin.
+The setting means "less movement", not "no feedback". Large movement, zooming, parallax, and spinning can cause nausea and dizziness lasting hours. Small fades do not.
 
-## What to change
+## What replaces what
 
-| Motion | Reduced variant |
+| Normal | Reduced |
 | --- | --- |
-| Slide, scale, or rotate entrances and exits | Short fade (about 80 to 150ms) or instant |
-| Page and view transitions with movement | Cross-fade or instant |
-| Reorder and layout animation | Instant |
-| Parallax, scroll-linked movement, zoom on scroll | Removed |
-| Autoplaying, looping, or background animation and video | Stopped, with a play control if the content matters |
-| Smooth scrolling | Instant jump |
-| Spinner and determinate progress | Kept; they convey state. A spinner may be replaced by text for very long waits |
-| Color, opacity, and underline feedback | Kept |
-| Direct manipulation (drag follows the finger) | Kept while dragging; settle instantly on release |
-
-Large movement across the screen, scaling of large areas, and anything that moves while the user scrolls are the main triggers. Small opacity and color changes are generally safe.
+| Slide or scale in | Fade of about 100ms, or instant |
+| Drawer slides from the edge | Fade in place |
+| Element travels across the page | Appears in the new place; highlight it briefly by color |
+| List reorders with movement | Instant |
+| Page transition | Instant, or a short cross-fade |
+| Drag | Still follows the finger; settles at once |
+| Parallax, zoom on scroll | Static |
+| Autoplaying video or animation | Still image with a play button |
+| Spinner | A slow opacity change, or the text "Loading" |
+| Progress bar | Same |
+| Color change on hover or press | Same |
+| Smooth scrolling to a section | Jump |
 
 ## CSS
 
-Write motion so the reduced variant is explicit per component. Two workable structures:
+Write the still version as the base and add movement for those who accept it:
 
 ```css
-/* A: default includes motion; override per component */
-.drawer {
-  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) linear;
-}
-@media (prefers-reduced-motion: reduce) {
-  .drawer { transition: opacity var(--dur-fast) linear; transform: none; }
-}
+.panel { transition: opacity 100ms linear; }
 
-/* B: default is static; motion is opt-in */
-.card-link { transition: background-color var(--dur-fast) linear; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-figure { animation: settle var(--dur-slow) var(--ease-out) both; }
-}
-@keyframes settle {
-  from { opacity: 0; transform: translateY(var(--shift-m)); }
-}
-
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  .panel { transition: opacity 160ms linear, transform 160ms var(--ease-enter); }
+  .panel[data-state="closed"] { transform: translateY(6px); }
+  html { scroll-behavior: smooth; }
 }
 ```
 
-Structure B is the safer default for anything decorative: if the query is unsupported or forgotten, the result is the static version.
+This way forgetting a case leaves something still, not something moving.
 
-Avoid the blanket reset that forces every animation and transition to near-zero duration with `!important`. It leaves keyframe end states and iteration counts in odd conditions, breaks code that waits for `transitionend`, and does nothing about JavaScript-driven motion. If a legacy codebase needs a stopgap, scope it and still fix components individually.
+If a codebase has too much motion to redesign now, a global stop is a safe temporary measure, as long as no code waits for end events:
 
-## JavaScript
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
 
-CSS media queries do not reach animations started in script, library tweens, canvas, WebGL, or video.
+It also removes helpful fades and freezes spinners after one turn, so replace it with real alternatives.
+
+## Script
+
+CSS rules do not reach `element.animate()`, canvas, video, GSAP, or a library's inline styles.
 
 ```javascript
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 
-export const prefersReducedMotion = () => query.matches;
+export const reducedMotion = () => query.matches;
 
-export function onMotionPreferenceChange(callback) {
-  query.addEventListener('change', callback);
-  return () => query.removeEventListener('change', callback);
+export function onMotionPreference(listener) {
+  const handle = () => listener(query.matches);
+  query.addEventListener('change', handle);
+  handle();
+  return () => query.removeEventListener('change', handle);
 }
 ```
 
-- Check the preference at the time of each animation, not once at load; users change it during a session.
-- When the preference turns on, stop running loops and move elements to their final state.
-- Libraries usually offer a setting: a global reduced-motion configuration or hook in React animation libraries, a `matchMedia` helper in timeline libraries. Use it, and verify what it actually disables, since some only remove transforms and keep opacity.
-- Autoplaying video: do not start it under reduced motion; show the poster and a play button.
+Read it when the motion starts, not once at load, since people switch it while the page is open. In Motion, `<MotionConfig reducedMotion="user">` removes transform and layout motion and keeps opacity. In GSAP, use `gsap.matchMedia()`. On the server the preference is unknown, so render the still version.
 
-## Beyond the preference
+## Things that move by themselves
 
-These apply to everyone, whatever their setting.
+Under WCAG 2.2.2, anything that starts on its own, lasts more than five seconds, and appears next to other content needs a way to pause, stop, or hide it, for everyone. Nothing may flash more than three times in a second.
 
-| Rule | Reason |
-| --- | --- |
-| Anything that moves, blinks, or scrolls automatically for more than 5 seconds alongside other content can be paused, stopped, or hidden | WCAG 2.2.2 |
-| Nothing flashes more than three times per second | Seizure risk, WCAG 2.3.1 |
-| Motion triggered by interaction can be disabled unless essential | WCAG 2.3.3 (AAA), and good practice |
-| No motion triggered by device tilt or shake without an alternative and an off switch | WCAG 2.5.4 |
-| Animation never delays reading or acting | Usability |
-| Focus is never moved or lost by an animation | Keyboard and screen reader users |
-| Carousels do not auto-advance; if they must, they pause on hover and focus and have a visible pause control | Reading time and control |
+## Check
 
-## Testing
-
-1. Turn on the operating system setting, or emulate it in browser dev tools (rendering panel: emulate `prefers-reduced-motion`).
-2. Walk through every animated interaction in scope. Each should still communicate its state change.
-3. Confirm nothing is stuck invisible or mid-state. This catches code that waited for an animation that no longer runs.
-4. Toggle the setting while the page is open; loops should stop.
-5. Check script-driven motion separately: scroll effects, canvas, video, library animations.
-
-Report which interactions were checked under reduced motion and which were not.
+Turn the setting on (the browser's developer tools can emulate it) and go through the same tasks. Everything still opens, closes, and completes; nothing waits; feedback is visible; nothing large moves. `motion-check.mjs` performs its interaction a second time with the setting on and lists what still moves.

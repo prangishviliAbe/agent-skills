@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><title>t</title><style>
+dialog{opacity:0;transform:translateY(8px);transition:opacity .14s cubic-bezier(.4,0,1,1),transform .14s cubic-bezier(.4,0,1,1),overlay .14s allow-discrete,display .14s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition-duration:.2s;transition-timing-function:cubic-bezier(.2,.7,.2,1)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){dialog,dialog[open]{transform:none;transition-property:opacity,overlay,display}}</style></head>
+<body><button id="o">Open</button><dialog id="d">Hi</dialog><script>o.onclick=()=>d.open||d.show();addEventListener('keydown',e=>{if(e.key==='Escape')d.close()})</script></body></html>

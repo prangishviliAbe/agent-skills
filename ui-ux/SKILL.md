@@ -1,137 +1,117 @@
 ---
 name: ui-ux
 description: >-
-  Design, specify, build, review, and polish product interfaces: screens, components, forms,
-  tables, dashboards, navigation, onboarding, settings, and whole user flows. Use for UI/UX
-  work, "make this easier to use", "make it look better", visual polish, a redesign, a
-  usability or accessibility review, a design system or tokens, responsive behavior, loading,
-  empty, and error states, microcopy, or a developer handoff, even when the user only shares
-  a screenshot. Works from the user's task to structure, states, and exact visual execution;
-  holds spacing, type, alignment, and states to a perfectionist standard; keeps generic
-  AI-looking patterns out; meets WCAG 2.2 AA; and verifies by rendering and operating the
-  result, not by reading code.
+  Design, build, review, and fix interfaces people have to use: screens, flows, forms, tables,
+  dashboards, navigation, search, onboarding, settings, checkout, and AI features. Use for UI or UX
+  work, "make this easier to use", "this screen is confusing", a redesign, a usability or
+  accessibility review, responsive problems, missing loading, empty, or error states, unclear
+  labels, a component or token system, or a developer handoff, including when only a screenshot is
+  given. Bundles a checker that opens the page at several widths, saves screenshots, walks it with
+  the keyboard, and measures overflow, contrast, target size, clipped text, labels, focus, and
+  alignment. Works from the user's task to structure, states, and exact execution to WCAG 2.2 AA,
+  covers Georgian and multilingual interfaces, and verifies by using the result.
 ---
 
 # UI/UX
 
-An interface is finished when a person can complete the task without thinking about the interface, and when nothing visible on screen was left to a default. Both conditions are required. Usable but careless is unfinished; beautiful but confusing is unfinished.
+People come to an interface with something to finish. The design is good when they finish it, notice what they needed to notice, and recover when something goes wrong. How it looks serves that, and it has to be done precisely, because carelessness reads as unreliability.
 
-Work in this order, because each level makes the next one cheaper: **task → structure → states → system → execution → verification**. Most weak UI is polished at the bottom of that list while still broken at the top.
+Work from the top. A problem on one level cannot be fixed on a lower one.
 
-## Scope
+**task → structure → states → words → execution → proof**
 
-| Request | Deliver | Do not |
-| --- | --- | --- |
-| New screen or flow | Task contract, structure, states, built or specified UI, verification | Start from a component library and look for a use |
-| Improve or polish existing UI | The highest-level defect first, then execution detail | Restyle while the flow is still wrong, or redesign what works |
-| Review or critique | Ranked findings: what, why it hurts the task, buildable fix, severity | Unranked lists of nitpicks or generic praise |
-| Local fix | That fix, plus anything it visibly breaks | Rebrand or restructure neighbors |
-| Handoff or spec | Dimensions as tokens, every state, copy, behavior, acceptance checks | Leave states and edge cases for the developer to invent |
+## 1. Task
 
-Preserve the existing stack, design system, and approved brand. Extend a coherent system; do not start a parallel one. Do not invent research, metrics, or user quotes; label reasoning as Inferred.
-
-## 1. Task contract
-
-Write this before drawing anything. If a line cannot be filled, that is the first design problem.
+Write these six lines before designing. Take the answers from the product, the code, and the conversation. Mark guesses as assumed and go on.
 
 ```text
-User and situation:  who, how often, on what device, under what pressure
-Goal:                what they are trying to finish, in their words
-Entry:               where they come from and what they already know
-Inputs and choices:  what the system needs from them; what can be defaulted or removed
-Outcome:             what success looks like and what happens next
-Failure and return:  what can go wrong, how they recover, how they resume later
-The thing not to miss: the exception, cost, or consequence that must be noticed
+Who, and where they are:  a warehouse worker, one hand free, phone, bad light
+Trying to:                confirm that this parcel arrived
+Comes from:               scanning a label
+Must decide or enter:     only whether it is damaged
+Done looks like:          the next scan is ready within a second
+Costly mistake:           confirming the wrong parcel
 ```
 
-Then remove steps, fields, choices, and screens until the contract cannot be met with less. The best interface improvement is usually a deletion. See [flows.md](references/flows.md).
+Then remove. For each step, field, and choice ask what breaks without it. Whatever can be known, defaulted, or asked later goes. This usually improves an interface more than anything added to it. Flows, navigation, and onboarding: [flows.md](references/flows.md).
 
 ## 2. Structure
 
-- One screen, one primary purpose. Name it; if it needs "and", consider two screens or a clear primary and secondary region.
-- Choose the pattern from the task, not from habit: comparing means a table, one thing in depth means a detail page, a short interruption means a dialog. See [patterns.md](references/patterns.md).
-- Order content by what the user needs first. The primary action is the most prominent control and there is one per view.
-- Use conventional controls and placement. Novel navigation and custom input widgets cost every user time and usually lose accessibility.
-- Put information where the decision happens: price beside the button, error beside the field, consequence inside the confirmation.
+- Give each screen one job and say it in a sentence. If the sentence needs "and", rank the two.
+- Order by what the person needs first, not by how the database is organized.
+- One primary action per view, named for its result.
+- Put information where the decision is made: the fee beside the pay button, the rule beside the field.
+- Use the familiar control. Novelty costs every user time and usually costs some users access.
+- Choose the pattern by the task: compare in a table, choose from few in radio buttons, find among many with search. The table of choices: [patterns.md](references/patterns.md).
 
 ## 3. States
 
-Every data region and action has more than a happy path. Before building, list which of these apply: default, hover, focus, pressed, selected, disabled, loading, empty, partial, error, success, unknown outcome, offline, no permission, too much content, too little content. Design the ones that apply and state which do not. See [states.md](references/states.md) and, for input, [forms.md](references/forms.md).
+The normal case is the easy one. List what else can happen here, then design it: first use, loading, nothing found, one item, a thousand items, a very long name, partial failure, full failure, offline, no permission, saved, changed by someone else.
 
-Rules that hold everywhere: state changes never shift layout; nothing essential depends on hover; the user's input is never lost; a failed action says how to recover; an action cannot be triggered twice by accident.
+Four rules hold everywhere:
 
-## 4. System
+1. Nothing the person typed is ever lost.
+2. Every failure says what happened and what to do next.
+3. State changes do not move what the person is about to press.
+4. What is hard to undo is hard to do by accident. What is easy to undo asks no questions.
 
-Decide tokens before components: type scale, spacing scale, color roles, radius, border, elevation, control heights, motion durations. Components consume tokens only. A raw value in a component is a defect or a missing token. See [design-system.md](references/design-system.md).
+Details for async, optimistic, and destructive actions: [states.md](references/states.md). For input: [forms.md](references/forms.md).
 
-## 5. Execution standard
+## 4. Words
 
-Hold every screen to this. Detail and method: [visual-craft.md](references/visual-craft.md).
+Words are the interface. Buttons say what will happen ("Send invoice"), errors say how to fix it, and empty screens say what belongs there. Use the person's vocabulary, and one word for one thing. English and Georgian: [content.md](references/content.md).
 
-| Area | Finished means |
+## 5. Execution
+
+| Area | Standard |
 | --- | --- |
-| Hierarchy | One focal point per view; importance is obvious in a blurred screenshot; one primary action |
-| Typography | Fixed scale, at most two families and three weights; body 16px or more on content pages (13 to 15px acceptable in dense tools); 45 to 75 characters per line; no orphaned words in headings; tabular figures in data |
-| Spacing | Every value from the scale; gaps inside a group smaller than gaps between groups, at every level |
-| Alignment | Few shared edges, all exact; icons optically centered on their labels; numbers end-aligned |
-| Color | Neutrals carry the screen; one accent with one job; every color is a named role; meaning never by color alone |
-| Surfaces | One radius family, one border weight, one elevation logic; a box only where it groups something |
-| Controls | Shared height scale; visible labels; every applicable state designed; targets at least 24 by 24 CSS px, 44 for touch-first |
-| Content | Real or realistic data including the longest cases; specific labels; no invented proof or filler |
-| Responsive | Composed, not collapsed, from 320px upward; no page-level horizontal scroll; usable at 200% zoom |
-| Motion | Only to explain a state change; 120 to 250ms; interruptible; reduced-motion path |
+| Hierarchy | Blur the screen and the most important thing is still obvious |
+| Type | One scale. Body text 16px or more, 13 to 15px only in dense tools. Lines under about 75 characters |
+| Space | One scale. Gaps inside a group are smaller than gaps between groups, at every level |
+| Alignment | Few edges, all exact. Controls in one row share a height |
+| Color | Neutrals carry the screen, one accent marks action, and no meaning depends on color alone |
+| Contrast | Text 4.5:1, or 3:1 from 24px (from about 19px in bold). Control borders, icons, and focus 3:1 |
+| Targets | At least 24 by 24px, and 44 by 44px where people use fingers |
+| Width | Works from 320px up and at 200% text size, with no sideways scrolling of the page |
+| Motion | Only to explain a change; short; honors reduced motion |
 
-**Keep generated-looking patterns out.** Do not add, and remove from the scope being changed unless explicitly requested: gradient text; purple or blue-violet gradients and glows; glassmorphism; gradient borders and border beams; accent stripes on card edges; decorative dots and fake status lights; tinted icon bubbles; pill badges as decoration; blobs, grids, and grain behind content; the same large radius and shadow on every box; hover lift on non-interactive cards; fade-up on scroll for every block; emoji as icons; the four-KPI-card dashboard with invented numbers; stock phrases such as "unlock", "seamless", and "supercharge"; invented testimonials, logos, and metrics. Functional marks stay: labeled status, chart series, focus rings, selected states, progress, necessary rules and borders.
+Use the project's design system and approved brand as they are. If there is none, decide a small token set first. How to do each of these well: [execution.md](references/execution.md) and [responsive.md](references/responsive.md).
 
-Do not swap one template for another. A direction (serif and cream, monospace and black borders, bento, dark with neon) is justified only by the product and audience, never by fashion.
+Leave out generic decoration: gradient text, purple gradients, glass, glows, strips on card edges, icons in tinted squares, badges and dots that report nothing, hover lift on things that do not click, everything fading in on scroll, invented numbers and quotes. Marks that carry information stay.
 
-## 6. Verification
+## 6. Proof
 
-Open the result in a browser and use it.
+Run the checker against the page. It needs Node 22 and an installed Chrome, Edge, or Chromium, and nothing else.
 
-1. Render at narrow, middle, and wide sizes with real content and loaded fonts.
-2. Complete the task end to end with the keyboard alone, then with pointer or touch.
-3. Trigger every state that applies: loading, empty, error, long content, disabled, success.
-4. Inspect whole-screen for hierarchy, then zoomed crops for alignment, spacing, wrapping, and crops.
-5. Fix what is found in the source and inspect again. Stop when a full pass finds nothing above minor.
+```bash
+node scripts/ui-check.mjs http://localhost:3000/orders --widths 320,768,1280 --keyboard --out .ui-check
+node scripts/ui-check.mjs page.html --click "#open-filters" --dark
+```
 
-Method, severity levels, and report format: [visual-qa.md](references/visual-qa.md). Accessibility checks: [accessibility.md](references/accessibility.md).
+Script paths are relative to this skill's folder; use the full path. If you already control a browser through another tool, evaluate `scripts/ui-probe.js` in the page instead; it returns the same measurements.
 
-A screenshot is evidence of one state at one size. It does not prove focus order, announcements, or behavior. If rendering or interaction is not possible, finish the source or spec fully and mark the visual and interaction checks **Not run**.
+Then do what a script cannot:
 
-## Common failures
+1. **Look at the screenshots** at every width. Hierarchy, rhythm, awkward wrapping, and ugliness are not measurable.
+2. **Finish the task** yourself, once with the keyboard only.
+3. **Force the other states** and look at them too.
+4. Fix, run again, and stop when a complete pass finds nothing that matters.
 
-| Failure | Correct move |
+Review method, severity, and handoff format: [review.md](references/review.md). Accessible patterns with code: [accessibility.md](references/accessibility.md).
+
+Report what you built or found, which widths, states, and input methods you actually used, and what remains. Say **Not run** for anything not done. Automated checks find a minority of accessibility problems, so do not call a page "accessible" or "WCAG compliant" because a tool was quiet.
+
+## Matching the request
+
+| Asked for | Give |
 | --- | --- |
-| Polishing a screen whose flow is wrong | Fix the task and structure first; then style |
-| Only the happy path designed | List applicable states before building; design empty, loading, error, long content |
-| Every element given equal weight | Rank; make the primary action and the key data unmistakable; quiet the rest |
-| "Premium" pursued with effects | Finish comes from type, spacing, alignment, and complete states |
-| Clean look achieved by hiding things | Keep needed information and controls reachable; simplify hierarchy, not capability |
-| Accessibility claimed from a contrast check | Report exactly what was tested; keyboard and screen reader are separate checks |
-| Desktop layout squeezed onto a phone | Recompose for narrow width; reorder by priority |
-| Handoff with one static mockup | Specify states, behavior, copy, tokens, and acceptance checks |
+| A new screen or flow | The whole sequence above, built in the project's stack |
+| "Make it better" | The highest broken level first. Do not polish a confusing flow |
+| A review | Ranked problems with evidence and fixes. Do not redesign unasked |
+| One fix | That fix, and whatever it visibly breaks |
+| A screenshot only | Findings marked as visual. Say that behavior was not tested |
+| A handoff | Structure, all states, tokens, copy, behavior, and acceptance checks |
 
-## References
-
-| Need | Read |
-| --- | --- |
-| Flows, information architecture, navigation, onboarding | [flows.md](references/flows.md) |
-| Choosing components and layouts by task; tables and dashboards | [patterns.md](references/patterns.md) |
-| State coverage and recovery, async and destructive actions | [states.md](references/states.md) |
-| Forms, validation, and input design | [forms.md](references/forms.md) |
-| Visual execution: hierarchy, spacing, type, alignment, surfaces | [visual-craft.md](references/visual-craft.md) |
-| Tokens, components, themes | [design-system.md](references/design-system.md) |
-| Keyboard, semantics, contrast, targets, announcements | [accessibility.md](references/accessibility.md) |
-| Reflow, breakpoints, touch, narrow and wide layouts | [responsive.md](references/responsive.md) |
-| Labels, errors, empty states, Georgian and multilingual copy | [content-design.md](references/content-design.md) |
-| Streaming, sources, approvals, and uncertainty in AI features | [ai-interfaces.md](references/ai-interfaces.md) |
-| Render, operate, inspect, report | [visual-qa.md](references/visual-qa.md) |
-
-## Completion evidence
-
-Deliver the requested artifact with the task contract met, applicable states present, the execution standard held in the changed scope, and no generated-looking pattern added. Report briefly what was built, what was rendered and operated (sizes, states, input methods), and what remains open. Scale the report to the task: a one-line fix gets one line.
-
-Use **Verified** for observed results, **Inferred** for reasoned conclusions, **Assumed** for missing context, and **Not run** for checks that did not happen. Never claim "pixel-perfect", "fully accessible", "user-tested", or "responsive" beyond the evidence collected.
+For AI features such as chat, generation, and agents, also read [ai-interfaces.md](references/ai-interfaces.md).
 
 Skill by **Abe Prangishvili** — [github.com/prangishviliAbe/agent-skills](https://github.com/prangishviliAbe/agent-skills)

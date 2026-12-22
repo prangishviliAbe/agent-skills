@@ -1,133 +1,86 @@
-# Copy
+# Words
 
-Read when: Writing or reviewing headlines, section text, calls to action, proof, or interface microcopy, in English or Georgian.
+Read when: Writing or repairing headlines, introductions, buttons, proof, or any text on a page that sounds like every other page, in English or Georgian.
 
-Generated copy is the fastest tell on a page, often before the visuals. It is built from phrases that fit any product, so it says nothing about this one. Words are design material: a specific headline removes the need for half the decoration around it.
+Readers recognize generated text faster than a generated layout. It is smooth, general, and could describe anything. The cure is facts.
 
-## The specificity test
+## From claim to fact
 
-For every sentence: could a competitor, or a company in a different industry, paste it onto their page unchanged? If yes, it carries no information. Replace it with a statement only this product can make, or delete it.
+Ask "how?", "how much?", "for whom?", and "compared with what?" until the sentence could only be about this.
 
 | Generic | Specific |
 | --- | --- |
-| Seamless shipping solutions for the modern world | Parcels from Guangzhou to Tbilisi in 9 to 12 days, tracked at every transfer |
-| Unlock the power of your data | See which invoices are overdue, and by how much, the moment you log in |
-| Trusted by thousands of happy customers | Used by 214 importers in Georgia since 2019 (only if true and sourced) |
-| Get started | Track a shipment |
-| Powerful analytics, effortless insights | Weekly report: sales per shop, compared with the same week last year |
-| We're passionate about quality | Every table is sanded by hand in our Kutaisi workshop; visit any weekday |
+| Seamless logistics solutions for your business | Parcels from Germany to Tbilisi in 9 to 12 days, 8 ₾ per kilo |
+| Supercharge your team's productivity | Type an invoice number and see who approved it, and when |
+| We are passionate about great coffee | Roasted on Tuesdays in Sololaki, on the shelf by Wednesday |
+| Trusted by industry leaders | Used by 14 pharmacies in Kutaisi since 2021 (only if true) |
+| An intuitive, powerful platform | Learned in one shift; the manual is two pages |
 
-A specific sentence has a subject, a verb, and at least one of: a number, a name, a place, a time, a concrete object, or a consequence.
+The facts have to be real. Take them from the owner, the product, or the data. If you do not have one, write the sentence with a visible gap: "[days] from Berlin to Tbilisi". Never invent a number, customer, or quote to fill it.
 
-## Words and frames to remove
+## Headline
 
-Remove on sight unless the sentence survives the specificity test without them.
+Finish this sentence as the visitor would: "I came here to ...". Then write what they get. A good headline is often the plainest one.
 
-```text
-Verbs:      unlock, unleash, elevate, empower, supercharge, streamline, revolutionize,
-            reimagine, transform, harness, leverage, delve, craft, curate
-Adjectives: seamless, effortless, powerful, robust, cutting-edge, next-generation,
-            world-class, innovative, intuitive, stunning, game-changing, best-in-class
-Nouns:      solution, platform (as filler), journey, experience, ecosystem, synergy
-Frames:     "It's not just X, it's Y"        "Where X meets Y"
-            "X, reimagined"                  "Say goodbye to X"
-            "Your all-in-one X for Y"        "Take your X to the next level"
-            "Whether you're A or B"          "In today's fast-paced world"
-            "Built for teams who..."         "The future of X is here"
-            "X made simple"                  "Welcome to X"
-Cadence:    three short fragments in a row ("Plan. Build. Ship.")
-            every list having exactly three items
-            a colon or dash reveal in every headline
-            headline + subhead that says the same thing longer
-```
+- It says what this is, or what they can do, without the subheading.
+- It would be false or odd on a competitor's page.
+- It has a verb or a fact, and no adjectives that praise.
+- The subheading adds something: price, time, condition, audience. It does not repeat.
 
-Also remove: exclamation marks in interface text, emoji in headings and buttons, rhetorical questions as headings ("Tired of slow shipping?"), and the word "simply" before an instruction.
+## Buttons
 
-## Headlines
+Say what happens after the click: "See prices to Batumi", "Book a table for tonight", "Download the 2026 catalog (4 MB)". One action per section at most, and a section that needs none has none.
 
-- Say what it is or what the visitor gets. Clever comes second and only if it is also clear.
-- Use the audience's own words for the job. They search for "track parcel", not "logistics visibility".
-- One idea. If it needs "and", it is two headlines or a headline and a subhead.
-- The subhead adds the specific the headline lacked: how, for whom, how long, how much.
-- Sentence case. No final period on a single-line headline; full punctuation on anything that reads as a sentence of prose.
-- Length follows layout: check the wrap at every width, in every language.
+## Habits to remove
 
-## Calls to action
-
-| Rule | Example |
+| Habit | Repair |
 | --- | --- |
-| Verb plus object, naming what happens next | "Calculate shipping cost", "Book a visit", "Download the price list" |
-| One primary action per view | Secondary actions are plain links |
-| The label matches the destination | A button saying "See pricing" lands on prices, not a contact form |
-| No false urgency or pressure | No "Don't miss out", "Limited spots" unless literally true |
-| Reassurance only when true and useful | "No card needed" belongs only where a card might be expected |
+| Unlock, unleash, elevate, empower, supercharge, streamline, seamless, effortless, cutting-edge, world-class, robust, all-in-one, next-generation | Say what it does |
+| "Not just a bank, but a partner" | State the second half, if it means anything |
+| "Fast. Simple. Secure." | One sentence with evidence for one of them |
+| "Whether you are a startup or an enterprise" | Choose the reader |
+| "Say goodbye to spreadsheets" | What is there instead |
+| "In today's fast-paced world" | Delete. Begin with the second sentence |
+| Three adjectives, three benefits, three cards | The number there really is |
+| A dash in every sentence, a question as a heading, exclamation marks | Vary; use a period |
+| Every paragraph ending with a moral | End with the last fact |
+
+Read it aloud. If a person would not say it to a customer across a counter, rewrite it.
+
+## Georgian
+
+Generated Georgian is mostly translated English. Write it from the beginning in Georgian, with the verb doing the work.
+
+| შაბლონი | კონკრეტული |
+| --- | --- |
+| გახსენით თქვენი ბიზნესის პოტენციალი | იპოვეთ ამანათი კოდით, რეგისტრაციის გარეშე |
+| აიყვანეთ მომსახურება ახალ დონეზე | შეკვეთა ჩვენთან 9–12 დღეში ჩამოდის |
+| ჩვენ გთავაზობთ უმაღლესი ხარისხის სერვისს | დაგვიანების თითოეულ დღეზე 5% გიბრუნდებათ |
+| ინოვაციური გადაწყვეტილებები თქვენთვის | ტარიფი ჩანს შეკვეთამდე, დამატებითი გადასახადი არ არის |
+| თქვენი სანდო პარტნიორი | ვმუშაობთ 2009 წლიდან, საწყობი ლილოშია |
+| დაიწყეთ ახლავე | გამოთვალეთ ღირებულება |
+
+მაგალითებში მოყვანილი ციფრები ნიმუშია; გვერდზე იწერება მხოლოდ დადასტურებული ფაქტი.
+
+- One form of address throughout.
+- Verbs instead of verbal nouns with "განხორციელება", "უზრუნველყოფა", "მოხდენა".
+- Short sentences. English sentence structure with Georgian words is what gives translation away.
+- Numbers, units, and quotation marks in Georgian form.
+
+If there are two languages, neither is a translation of the other's rhetoric. They share facts and may differ in wording and order.
 
 ## Proof
 
-Proof is true or absent. There is no third option.
-
-- Testimonials: real person, full name, role, company, their actual words, with permission. Otherwise cut the section.
-- Numbers: exact, sourced, dated. "214 importers" beats "200+", which beats an invented "10,000+".
-- Logos: actual customers or partners, with permission.
-- Ratings: link to the source where the rating lives.
-- No real proof yet: show the product working, the price, the guarantee, the people behind it. A page without a testimonial section is normal; a page with a fake one is disqualifying.
-- In mockups for a client who will supply content later, use realistic sample content and mark it visibly as sample so it cannot ship by accident.
-
-## Interface microcopy
-
-| Element | Write |
+| Allowed | Conditions |
 | --- | --- |
-| Button | The action: "Save changes", "Delete 3 files" |
-| Field label | A noun the user recognizes; hint text only for format or source ("From your receipt") |
-| Error | What happened and how to fix it: "Enter the 10-digit code from your receipt" |
-| Empty state | Why it is empty and the one action that fills it |
-| Confirmation | The object and consequence: "Delete shipment GE-10482? This cannot be undone." |
-| Success | What changed, briefly; no celebration for routine actions |
-| Loading | What is happening if it takes long: "Checking customs status…" |
+| Number | True, with date and source |
+| Quote | Real person, real words, full name and role, permission |
+| Logo | A customer who agreed |
+| Case | What was the situation, what was done, what changed |
+| Guarantee | Its exact terms |
 
-Use the same word for the same thing everywhere. If it is "shipment" in the navigation, it is not "parcel" in the table and "order" in the email.
+No proof is better than invented proof. Openness is convincing too: prices, address, names, what the product does not do.
 
-## Sample data
+## Check
 
-Realistic sample data is part of the design. Use plausible local names, real-looking codes, uneven numbers, and varied lengths, including one long case that stresses the layout.
-
-| Placeholder habit | Use instead |
-| --- | --- |
-| John Doe, Jane Smith, Acme Corp | Names and companies plausible for the market, clearly sample |
-| $1,000, 50%, 100 users | Uneven values: ₾1,284.50, 37%, 213 |
-| Lorem ipsum | Draft real copy, even if rough; lorem hides layout problems |
-| Every row "Active" | A realistic mix of states, including the awkward ones |
-
-## Georgian copy
-
-Translated-sounding Georgian is as recognizable as generated English. Write it as Georgian, not as a rendering of an English template.
-
-| Calque or cliché | Natural, specific alternative |
-| --- | --- |
-| გახსენით თქვენი ბიზნესის პოტენციალი | Say what the product does: ამანათი გუანჯოუდან თბილისში 9–12 დღეში |
-| აიყვანეთ თქვენი ბიზნესი ახალ დონეზე | State the concrete result with a number or example |
-| ინოვაციური გადაწყვეტილებები, უმაღლესი ხარისხი | Name the thing and its measurable quality |
-| თქვენი სანდო პარტნიორი | Give the reason to trust: years, volume, guarantee, address |
-| დაიწყეთ ახლავე / გაიგეთ მეტი | Name the action: ამანათის მოძებნა, ტარიფების ნახვა |
-| ყველაფერი ერთ პლატფორმაზე | List what is actually included |
-
-Rules:
-
-- Choose one form of address, formal თქვენ or informal შენ, from the brand's voice, and hold it across the whole product.
-- Choose one pattern for action labels and keep it: verbal noun (ამანათის მოძებნა) or imperative (მოძებნეთ ამანათი). Mixing them looks careless.
-- Georgian has no capital letters in everyday text. Do not imitate Title Case or all caps; hierarchy comes from size and weight.
-- Use Georgian quotation marks „ “ and the en dash for ranges.
-- Keep product terms consistent, and do not leave English words untranslated unless the audience really uses them.
-- Georgian words and phrases are often longer than the English equivalents. Write the Georgian first when it is the primary language, and fit the layout to it.
-- Have a native speaker read final copy when one is available; note it as Not run when not.
-
-## Checks
-
-| Check | Pass |
-| --- | --- |
-| Specificity | No sentence could move to a competitor unchanged |
-| Banned words | None left without a concrete reason |
-| Truth | Every claim, number, name, and logo is real or visibly marked as sample |
-| Actions | Each button names what happens; one primary per view |
-| Consistency | One term per concept, one form of address, one label pattern |
-| Fit | Longest real strings in each language fit without clipping |
+Cover the logo. Can you tell whose page it is from the words alone? Underline every adjective and delete those that praise. Check every fact against a source, and mark what the owner still has to confirm.

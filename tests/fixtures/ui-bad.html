@@ -1,0 +1,10 @@
+<!doctype html><html><head><title>Bad</title><meta name="viewport" content="width=device-width, maximum-scale=1.0">
+<style>body{margin:0;font-family:sans-serif}.gray{color:#aaa}.wide{width:900px;background:#eee}.clip{width:80px;height:20px;overflow:hidden;white-space:nowrap}
+.icons button{width:16px;height:16px;padding:0;border:0;margin:0}.card{cursor:pointer;background:#fff}a:focus,button:focus{outline:none}.stack>div:nth-child(2){margin-left:2px}
+.ov{position:relative}.ov .cover{position:absolute;inset:0;background:#0003}.row{display:flex}.row button{height:40px;box-sizing:border-box}.row input{height:38px;box-sizing:border-box;font-size:14px}</style></head>
+<body><h1>Title</h1><h3>Skipped</h3><p class="gray">Low contrast text here</p><div class="wide">Too wide</div><div class="clip">This text is cut off by its container</div>
+<div class="icons"><button></button><button aria-label="b"></button><button aria-label="c"></button></div>
+<div class="card" onclick="1">Clickable card</div><input placeholder="Email"><img src="missing.png">
+<p>გამარჯობა მსოფლიო</p><div class="stack"><div>One</div><div>Two</div><div>Three</div></div>
+<div class="ov"><button>Covered</button><div class="cover"></div></div><div class="row"><button>Go</button><input aria-label="q"></div>
+<a href="#x"><button>Nested</button></a><span id="d"></span><span id="d"></span><a href="#y" tabindex="3">Positive</a></body></html>

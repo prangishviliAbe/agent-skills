@@ -1,6 +1,6 @@
 interface:
-  display_name: "Token & Context Efficiency"
-  short_description: "Concise results with complete work and useful evidence"
-  default_prompt: "Use $token-efficiency to report this result briefly while preserving verification limits."
+  display_name: "Token Efficiency"
+  short_description: "Same quality of work, a fraction of the tokens"
+  default_prompt: "Use $token-efficiency to run the tests through the digest tool and tell me in a few sentences what failed and why."
 policy:
   allow_implicit_invocation: true

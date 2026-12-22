@@ -1,6 +1,6 @@
 interface:
-  display_name: "Full-Stack Web Development"
-  short_description: "Reliable web behavior, polished UI, and verified changes"
-  default_prompt: "Use $web-development to implement and verify this web change in the existing stack."
+  display_name: "Web Development"
+  short_description: "Build, debug, and ship web software, proven by running"
+  default_prompt: "Use $web-development to get oriented in this project, implement the change in its own style, and prove it works, including the failure cases."
 policy:
   allow_implicit_invocation: true
